@@ -18,6 +18,8 @@ Categories: Executive (6), Analytical (9), Operational (7), KPI Scorecards (6), 
 Alternatively, select Quick Builder, choose the category, number of KPI cards (2, 3, 4 or 6), number of charts (1, 2 or 3), and top or side navigation. One click automatically builds an aligned layout. It preserves the current canvas dimensions and colors.
 
 ## Editing and exports
+Page Navigation has explicit horizontal/vertical orientation and 1–12 buttons. Dropdown Slicer is a separate design element from the button-based Filter Slicer. Navigation configuration is included in saved projects and exported coordinates. These remain design previews rather than live Power BI navigation or filters.
+
 Drag/resize, exact coordinates, layers, undo/redo, themes, zoom, snap-to-grid, HD/Full HD/4K/custom sizes, automatic local storage and reusable project JSON. Export a PNG background without mock data, an optional design mockup PNG, Power BI theme JSON, exact visual coordinates and an entire ZIP package.
 
 Use the PNG as a Power BI page background, import the report theme, then place actual Power BI visuals using the exported coordinates. **The app does not automatically generate data-bound report visuals or PBIR/PBIP files.** Chart values in the preview are demonstration data only.

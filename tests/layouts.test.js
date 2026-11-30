@@ -24,6 +24,13 @@
     }
     checks++;
   }
+  for(const orientation of ['horizontal','vertical'])for(let buttonCount=1;buttonCount<=12;buttonCount++){
+    const item={w:orientation==='horizontal'?398:180,h:orientation==='horizontal'?48:480,orientation,buttonCount};
+    const g=lib.navGeometry(item);assert.equal(g.buttons.length,buttonCount);assert.equal(g.orientation,orientation);
+    for(const b of g.buttons)assert.ok(b.x>=0&&b.y>=0&&b.w>0&&b.h>0&&b.x+b.w<=item.w+1e-6&&b.y+b.h<=item.h+1e-6,'navigation exceeds bounds');
+  }
+  assert.equal(lib.navSettings({w:100,h:500}).orientation,'vertical');
+  assert.equal(lib.navSettings({w:500,h:100,buttonCount:99}).buttonCount,12);
   const signatures=new Set();
   assert.equal(lib.layoutCategories.length,8);
   assert.equal(Object.keys(lib.palettes).length,12);

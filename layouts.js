@@ -410,6 +410,24 @@
     return scale(items,options.width||1280,options.height||720,'quick');
   }
   // Sizes are canvas pixels, not viewport units. Every row has an explicit height budget.
+  function navSettings(item){
+    const orientation=['horizontal','vertical'].includes(item.orientation)?item.orientation:(item.h>item.w?'vertical':'horizontal');
+    const count=Math.max(1,Math.min(12,Math.round(Number(item.buttonCount)||3)));
+    return {orientation,buttonCount:count};
+  }
+  function navGeometry(item){
+    const {orientation,buttonCount}=navSettings(item),vertical=orientation==='vertical';
+    const w=Math.max(1,Number(item.w)||1),h=Math.max(1,Number(item.h)||1);
+    const pad=vertical?Math.min(12,w*.06,h*.025):0;
+    const gap=Math.min(9,(vertical?h-2*pad:w)/(buttonCount*5));
+    const span=Math.max(0.1,((vertical?h:w)-2*pad-(buttonCount-1)*gap)/buttonCount);
+    const labels=['Overview','Analysis','Details','Performance','Trends','Reports','Summary','Insights','Targets','Regions','Products','More'];
+    const buttons=Array.from({length:buttonCount},(_,j)=>({
+      x:vertical?pad:j*(span+gap),y:vertical?pad+j*(span+gap):0,
+      w:vertical?w-2*pad:span,h:vertical?span:h,label:labels[j]
+    }));
+    return {orientation,buttonCount,gap,pad,buttons};
+  }
   function cardMetrics(item){
     const w=Math.max(1,Number(item.w)||1),h=Math.max(1,Number(item.h)||1);
     const pad=Math.min(18,Math.max(2,Math.floor(Math.min(w*.065,h*.09))));
@@ -450,11 +468,12 @@
       else if(type==='label')s+=`<text x="${x}" y="${y+h*.65}" font-family="sans-serif" letter-spacing="3" font-size="14" fill="${p.muted}">${safe(n.title.slice(0,50))}</text>`;
       else if(type==='divider')s+=`<rect x="${x}" y="${y}" width="${w}" height="2" rx="1" fill="${p.accent}" opacity=".5"/>`;
       else if(type==='nav'){
-        if(h>w){s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="17" fill="${p.card}" stroke="${p.border}" stroke-width="2"/>`;for(let j=0;j<6;j++)s+=`<rect x="${x+17}" y="${y+29+j*63}" width="${w-34}" height="34" rx="8" fill="${j===0?p.accent:p.border}" opacity=".85"/>`;}
-        else for(let j=0;j<3;j++)s+=`<rect x="${x+j*w/3}" y="${y}" width="${w/3-8}" height="${h}" rx="8" fill="${j===0?p.accent:p.card}" stroke="${p.border}" stroke-width="2"/>`;
+        const g=navGeometry(n);
+        if(g.orientation==='vertical')s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${p.card}" stroke="${p.border}"/>`;
+        g.buttons.forEach((b,j)=>{s+=`<rect x="${x+b.x}" y="${y+b.y}" width="${b.w}" height="${b.h}" rx="${Math.min(8,b.h/3,b.w/3)}" fill="${j===0?p.accent:p.border}"/>`;});
       }
     }
     return s+'</svg>';
   }
-  window.LayoutStudioLibrary={catalog,categories:sectors,layoutCategories,forms,palettes,createLayout,quickBuild,thumbnail,resolveRecord,migrateId,cardMetrics};
+  window.LayoutStudioLibrary={catalog,categories:sectors,layoutCategories,forms,palettes,createLayout,quickBuild,thumbnail,resolveRecord,migrateId,cardMetrics,navSettings,navGeometry};
 })();

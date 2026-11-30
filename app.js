@@ -3,9 +3,9 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const STORE = 'xacademy-powerbi-layout-studio-v1';
-  const ELEMENT_TYPES = ['kpi','bar','line','donut','table','slicer','title','label','divider','nav'];
+  const ELEMENT_TYPES = ['kpi','bar','line','donut','table','slicer','dropdown','title','label','divider','nav'];
   const THEMES = window.LayoutStudioLibrary.palettes;
-  const TITLES = {kpi:'KPI Card',bar:'Column Chart',line:'Trend Line',donut:'Donut Chart',table:'Data Table',slicer:'Filter Slicer',title:'Page Title',label:'Text Label',divider:'Accent Divider',nav:'Page Navigation'};
+  const TITLES = {kpi:'KPI Card',bar:'Column Chart',line:'Trend Line',donut:'Donut Chart',table:'Data Table',slicer:'Filter Slicer',dropdown:'Dropdown Slicer',title:'Page Title',label:'Text Label',divider:'Accent Divider',nav:'Page Navigation'};
   const ICONS = {
     kpi:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15l4-5 3 3 3-4"/>',
     bar:'<rect x="4" y="13" width="4" height="7" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/>',
@@ -13,6 +13,7 @@
     donut:'<path d="M12 3a9 9 0 1 1-9 9h9V3"/><path d="M4 8a9 9 0 0 1 6-5"/>',
     table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/>',
     slicer:'<path d="M4 6h16M7 12h10M10 18h4"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/>',
+    dropdown:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h5M14 10l3 3 3-3"/>',
     title:'<path d="M4 6h16M12 6v14M8 20h8"/>',label:'<path d="M4 7h16M4 12h12M4 17h8"/>',
     divider:'<path d="M2 12h20"/>',nav:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14M13 9h5M13 13h5"/>'
   };
@@ -51,7 +52,8 @@
       id:String(i.id||id()).replace(/[^a-zA-Z0-9_-]/g,'').slice(0,55)||id(),
       type:i.type,x:clamp(i.x,0,width),y:clamp(i.y,0,height),
       w:clamp(i.w,24,width),h:clamp(i.h,5,height),
-      title:String(i.title||'').slice(0,100),value:String(i.value||'').slice(0,60),note:String(i.note||'').slice(0,80)
+      title:String(i.title||'').slice(0,100),value:String(i.value||'').slice(0,60),note:String(i.note||'').slice(0,80),
+      ...(i.type==='nav'?window.LayoutStudioLibrary.navSettings(i):{})
     })):template(theme).items;
     return {version:1,name:String(source.name||'Untitled Dashboard').slice(0,60),layoutId:String(source.layoutId||'').slice(0,90),width,height,theme,
       colors:{accent:validHex(source.colors?.accent,base.accent),bg:validHex(source.colors?.bg,base.bg),card:validHex(source.colors?.card,base.card)},
@@ -89,13 +91,17 @@
     if(i.type==='title')return `<div class="design-title"><span class="title-accent"></span><strong>${esc(i.title)}</strong></div>`;
     if(i.type==='label')return `<div class="design-label">${esc(i.title)}</div>`;
     if(i.type==='divider')return '<div class="design-line"></div>';
-    if(i.type==='nav')return `<div class="nav-pills${i.h>i.w?' vertical':''}"><span class="nav-pill active">Overview</span><span class="nav-pill">Analysis</span><span class="nav-pill">Details</span></div>`;
+    if(i.type==='nav'){
+      const g=window.LayoutStudioLibrary.navGeometry(i);
+      return `<div class="nav-pills configurable-nav ${g.orientation}">${g.buttons.map((b,j)=>{const fs=Math.max(1,Math.min(13,b.h*.55,b.w/Math.max(3,b.label.length)*1.4));return `<span class="nav-pill${j===0?' active':''}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;font-size:${fs}px;border-radius:${Math.min(8,b.w/3,b.h/3)}px">${esc(b.label)}</span>`;}).join('')}</div>`;
+    }
     const m=window.LayoutStudioLibrary.cardMetrics(i);
     const sizing=`--card-pad:${m.pad}px;--card-gap:${m.gap}px;--card-title:${m.title}px;--card-title-height:${m.titleH}px;--kpi-font:${m.value}px;--kpi-line:${m.valueH}px;--note-font:${m.note}px;--note-height:${m.noteH}px;--pill-height:${m.pillH}px;--pill-font:${m.pillFont}px`;
     const top=`<div class="visual-top"><span class="visual-title">${esc(i.title)}</span><span class="visual-menu">···</span></div>`;
     if(i.type==='kpi')return `<div class="visual-card adaptive-kpi" style="${sizing}">${top}<div class="kpi-value">${esc(i.value||'$4.82M')}</div>${m.hasNote?`<div class="kpi-footer"><span class="kpi-change">↗ ${esc(i.note)}</span>${m.showCaption?'<span class="kpi-caption">vs previous period</span>':''}</div>`:''}</div>`;
     if(['bar','line','donut'].includes(i.type))return `<div class="visual-card">${top}<div class="chart-mock">${chartSvg(i.type,t)}</div></div>`;
     if(i.type==='table')return `<div class="visual-card">${top}<table class="table-mock"><tr><th>Category</th><th>Revenue</th><th>Growth</th></tr><tr><td>North</td><td>$1.52M</td><td>+15%</td></tr><tr><td>Central</td><td>$1.26M</td><td>+8%</td></tr><tr><td>South</td><td>$945K</td><td>+12%</td></tr></table></div>`;
+    if(i.type==='dropdown')return `<div class="visual-card adaptive-slicer dropdown-card" style="${sizing}">${top}<div class="dropdown-mock"><span>${esc(i.value||'All')}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>`;
     if(i.type==='slicer')return `<div class="visual-card adaptive-slicer" style="${sizing}">${top}<div class="slicer-pills"><span class="slicer-pill active">All</span><span class="slicer-pill">North</span><span class="slicer-pill">South</span></div></div>`;
     return '';
   }
@@ -132,8 +138,10 @@
       return;
     }
     const isCard=!['title','label','divider','nav'].includes(target.type),hasVal=target.type==='kpi';
+    const nav=target.type==='nav'?window.LayoutStudioLibrary.navSettings(target):null;
     $('#inspector').innerHTML=`
-      <section class="inspector-section"><div class="selected-header"><span class="inspector-title" style="margin:0">SELECTED ELEMENT</span><span class="selected-pill">${esc(TITLES[target.type])}</span></div><div style="margin-top:18px">${propField('Display title','title',target.title)}</div>${hasVal?propField('Preview value','value',target.value)+propField('Preview change','note',target.note):''}<p class="prop-note">Preview data is illustrative and is not included in clean background exports.</p></section>
+      <section class="inspector-section"><div class="selected-header"><span class="inspector-title" style="margin:0">SELECTED ELEMENT</span><span class="selected-pill">${esc(TITLES[target.type])}</span></div><div style="margin-top:18px">${propField('Display title','title',target.title)}</div>${hasVal?propField('Preview value','value',target.value)+propField('Preview change','note',target.note):target.type==='dropdown'?propField('Preview selection','value',target.value||'All'):''}<p class="prop-note">Preview data is illustrative and is not included in clean background exports.</p></section>
+      ${nav?`<section class="inspector-section"><div class="inspector-title">NAVIGATION SETTINGS</div><label class="property-field"><span>Orientation</span><select data-nav-setting="orientation"><option value="horizontal"${nav.orientation==='horizontal'?' selected':''}>Horizontal</option><option value="vertical"${nav.orientation==='vertical'?' selected':''}>Vertical</option></select></label><label class="property-field"><span>Number of buttons</span><select data-nav-setting="buttonCount">${Array.from({length:12},(_,j)=>`<option value="${j+1}"${nav.buttonCount===j+1?' selected':''}>${j+1}</option>`).join('')}</select></label><p class="prop-note">Buttons are distributed evenly within the navigation area.</p></section>`:''}
       <section class="inspector-section"><div class="inspector-title">POSITION & SIZE <span style="float:right;color:#35b6ae">PX</span></div><div class="property-pair">${propField('X POSITION','x',target.x,'number','step="1"')}${propField('Y POSITION','y',target.y,'number','step="1"')}${propField('WIDTH','w',target.w,'number','min="24" step="1"')}${propField('HEIGHT','h',target.h,'number','min="5" step="1"')}</div><div class="inspector-operations"><button class="outline-action" type="button" data-action="center-h">↔ Center horizontally</button><button class="outline-action" type="button" data-action="center-v">↕ Center vertically</button></div></section>
       <section class="inspector-section"><div class="inspector-title">ARRANGE</div><div class="inspector-operations"><button class="outline-action" type="button" data-action="front">↑ Bring to front</button><button class="outline-action" type="button" data-action="back">↓ Send to back</button><button class="outline-action" type="button" data-action="duplicate">▣ Duplicate</button><button class="outline-action danger" type="button" data-action="delete">× Delete</button></div></section>
       <section class="inspector-section"><div class="inspector-title">VISUAL STYLE</div><p class="prop-note">${isCard?'This card inherits your theme colors and corner styling. Change Appearance for consistent results across the report.':'This element uses theme typography and your chosen accent color.'}</p><div class="swatch-inline">${[state.colors.accent,activeTheme().muted,state.colors.card].map((c,j)=>`<button type="button" style="background:${c}" data-swatch="${j}" title="Theme color"></button>`).join('')}</div></section>`;
@@ -166,11 +174,12 @@
   function refresh(fit=false){paintStage();renderTemplates();renderLayers();renderInspector();renderFields();if(fit)zoomMode='fit';applyScale();}
   function select(elementId){selected=elementId;paintStage();renderInspector();renderLayers();}
   function addVisual(type){
-    const specs={kpi:[340,132],bar:[570,290],line:[570,290],donut:[345,280],table:[570,270],slicer:[345,118],title:[590,58],label:[550,35],divider:[560,6],nav:[398,48]};
+    const specs={kpi:[340,132],bar:[570,290],line:[570,290],donut:[345,280],table:[570,270],slicer:[345,118],dropdown:[280,88],title:[590,58],label:[550,35],divider:[560,6],nav:[398,48]};
     const [w,h]=specs[type];const shift=(state.items.length*37)%220;
     const x=clamp(44+shift,0,Math.max(0,state.width-w)),y=clamp(150+shift,0,Math.max(0,state.height-h));
-    const values={kpi:'$1.24M',title:'Your Dashboard Title',label:'SECTION OVERVIEW'};
+    const values={kpi:'$1.24M',dropdown:'All',title:'Your Dashboard Title',label:'SECTION OVERVIEW'};
     const newItem=item(type,x,y,w,h,type==='title'?'Your Dashboard Title':type==='label'?'SECTION OVERVIEW':TITLES[type],values[type]||'',type==='kpi'?'+12.8%':'');
+    if(type==='nav')Object.assign(newItem,{orientation:'horizontal',buttonCount:3});
     update(s=>s.items.push(newItem));select(newItem.id);notify(`${TITLES[type]} added — drag to position`);
   }
   function selectedAction(action){
@@ -223,7 +232,7 @@
     }
     pointer.changed=pointer.changed||i.x!==pointer.origin.x||i.y!==pointer.origin.y||i.w!==pointer.origin.w||i.h!==pointer.origin.h;
     const node=$('.design-item.selected');
-    if(node){node.style.left=`${i.x}px`;node.style.top=`${i.y}px`;node.style.width=`${i.w}px`;node.style.height=`${i.h}px`;}
+    if(node){node.style.left=`${i.x}px`;node.style.top=`${i.y}px`;node.style.width=`${i.w}px`;node.style.height=`${i.h}px`;if(pointer.resize&&['nav','dropdown','kpi','slicer'].includes(i.type))node.querySelector('.item-body').innerHTML=elementMarkup(i,activeTheme());}
     $$('#inspector [data-prop]').forEach(input=>{if(['x','y','w','h'].includes(input.dataset.prop))input.value=i[input.dataset.prop];});
   }
   function pointerUp(){if(!pointer)return;document.body.style.cursor='';if(pointer.changed){checkpoint(pointer.before);refresh();persist();}pointer=null;}
@@ -248,7 +257,25 @@
       }else it[p]=field.value.slice(0,100);
       paintStage();
     });
-    $('#inspector').addEventListener('change',e=>{if(!e.target.matches('[data-prop]'))return;if(focusBefore&&JSON.stringify(focusBefore)!==JSON.stringify(state)){checkpoint(focusBefore);persist();}focusBefore=null;refresh();});
+    $('#inspector').addEventListener('change',e=>{
+      const key=e.target.dataset.navSetting;
+      if(key){
+        const it=state.items.find(i=>i.id===selected&&i.type==='nav');if(!it)return;
+        const g=window.LayoutStudioLibrary.navSettings(it);
+        const v=e.target.value;
+        update(s=>{
+          Object.assign(it,g);
+          if(key==='orientation'&&['horizontal','vertical'].includes(v)&&v!==g.orientation){
+            it.orientation=v;
+            if((v==='vertical'&&it.w>it.h)||(v==='horizontal'&&it.h>it.w)){
+              const oldW=it.w,oldH=it.h;it.w=Math.min(s.width,oldH);it.h=Math.min(s.height,oldW);
+              it.x=clamp(it.x,0,Math.max(0,s.width-it.w));it.y=clamp(it.y,0,Math.max(0,s.height-it.h));
+            }
+          }else if(key==='buttonCount')it.buttonCount=window.LayoutStudioLibrary.navSettings({...it,buttonCount:v}).buttonCount;
+        });
+        focusBefore=null;return;
+      }
+      if(!e.target.matches('[data-prop]'))return;if(focusBefore&&JSON.stringify(focusBefore)!==JSON.stringify(state)){checkpoint(focusBefore);persist();}focusBefore=null;refresh();});
     $('#stage').addEventListener('pointerdown',pointerDown);
     window.addEventListener('pointermove',pointerMove);
     window.addEventListener('pointerup',pointerUp);
@@ -303,7 +330,7 @@
       textClasses:{title:{fontFace:'Segoe UI',color:t.text},header:{fontFace:'Segoe UI',color:t.text},label:{fontFace:'Segoe UI',color:t.muted},callout:{fontFace:'Segoe UI',color:t.text}}};
   }
   function reportLayout(){
-    return {format:'XAcademy-PowerBI-Layout-v1',project:state.name,canvas:{width:state.width,height:state.height,unit:'pixel'},note:'Visuals are layout guides. Import theme and background separately in Power BI; position the actual Power BI visuals using these pixel coordinates.',visuals:state.items.map((i,index)=>({order:index+1,id:i.id,type:i.type,title:i.title,x:i.x,y:i.y,width:i.w,height:i.h}))};
+    return {format:'XAcademy-PowerBI-Layout-v1',project:state.name,canvas:{width:state.width,height:state.height,unit:'pixel'},note:'Visuals are layout guides. Import theme and background separately in Power BI; position the actual Power BI visuals using these pixel coordinates.',visuals:state.items.map((i,index)=>({order:index+1,id:i.id,type:i.type,title:i.title,x:i.x,y:i.y,width:i.w,height:i.h,...(i.type==='nav'?window.LayoutStudioLibrary.navSettings(i):{}),...(i.type==='slicer'||i.type==='dropdown'?{slicerStyle:i.type==='dropdown'?'dropdown':'button'}:{})}))};
   }
   function rounded(ctx,x,y,w,h,r){
     r=Math.max(0,Math.min(r,w/2,h/2));ctx.beginPath();
@@ -327,13 +354,13 @@
     const scale=Math.max(.55,Math.min(1.5,w/1280));
     for(const i of state.items){
       const {x,y,w:ew,h:eh}=i,r=Math.min(state.radius,ew/3,eh/3);
-      if(['kpi','bar','line','donut','table','slicer'].includes(i.type)){
+      if(['kpi','bar','line','donut','table','slicer','dropdown'].includes(i.type)){
         ctx.shadowColor=rgba('#000000',.15);ctx.shadowBlur=12*scale;ctx.shadowOffsetY=6*scale;
         canvasColorFill(ctx,t.card,x,y,ew,eh,r);ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
         rounded(ctx,x+.6,y+.6,ew-1.2,eh-1.2,r);ctx.lineWidth=1.2*scale;ctx.strokeStyle=t.border;ctx.stroke();
         if(clean)continue;
         const pad=Math.min(20*scale,ew*.09),fontSize=Math.max(10,16*scale);
-        if(i.type==='kpi'||i.type==='slicer'){
+        if(i.type==='kpi'||i.type==='slicer'||i.type==='dropdown'){
           const m=window.LayoutStudioLibrary.cardMetrics(i),left=x+m.pad+1,top=y+m.pad+1;
           ctx.save();
           rounded(ctx,x+1,y+1,Math.max(1,ew-2),Math.max(1,eh-2),r);ctx.clip();
@@ -347,6 +374,12 @@
               canvasText(ctx,`↗ ${i.note}`,left+4,ny+2,m.note,t.accent,'700',Math.max(1,nw-8));
               if(m.showCaption&&m.innerW-nw-m.gap>30)canvasText(ctx,'vs previous period',left+nw+m.gap,ny+2,m.note,t.muted,'600',m.innerW-nw-m.gap);
             }
+          }else if(i.type==='dropdown'&&m.pillH>=8){
+            const py=top+m.titleH+m.gap,ph=m.pillH;
+            canvasColorFill(ctx,t.bg,left,py,m.innerW,ph,5);
+            rounded(ctx,left,py,m.innerW,ph,5);ctx.strokeStyle=t.border;ctx.lineWidth=1;ctx.stroke();
+            canvasText(ctx,i.value||'All',left+6,py+Math.max(0,(ph-m.pillFont*1.2)/2),m.pillFont,t.text,'600',Math.max(1,m.innerW-25));
+            const cx=left+m.innerW-10,cy=py+ph/2,sz=Math.min(4,ph/4);ctx.beginPath();ctx.moveTo(cx-sz,cy-sz/2);ctx.lineTo(cx,cy+sz/2);ctx.lineTo(cx+sz,cy-sz/2);ctx.strokeStyle=t.muted;ctx.stroke();
           }else if(m.pillH>=8){
             const pw=Math.max(1,(m.innerW-2*m.gap)/3),py=top+m.titleH+m.gap;
             ['All','North','South'].forEach((name,j)=>{const px=left+j*(pw+m.gap);canvasColorFill(ctx,j?t.bg:t.accent,px,py,pw,m.pillH,5);canvasText(ctx,name,px+3,py+Math.max(0,(m.pillH-m.pillFont*1.2)/2),m.pillFont,j?t.muted:'#ffffff','600',Math.max(1,pw-6));});
@@ -389,18 +422,13 @@
       }else if(i.type==='divider'){
         const g=ctx.createLinearGradient(x,y,x+ew,y);g.addColorStop(0,t.accent);g.addColorStop(1,rgba(t.accent,0));ctx.fillStyle=g;ctx.fillRect(x,y+eh/2,ew,Math.min(3*scale,eh));
       }else if(i.type==='nav'){
-        if(eh>ew){
-          canvasColorFill(ctx,t.card,x,y,ew,eh,Math.min(state.radius,17*scale));
-          const labels=['Overview','Analysis','Details','Performance'];
-          labels.forEach((text,j)=>{
-            const px=x+16*scale,py=y+26*scale+j*62*scale,pw=Math.max(20,ew-32*scale),ph=39*scale;
-            if(py+ph>y+eh)return;
-            canvasColorFill(ctx,j===0?t.accent:t.bg,px,py,pw,ph,8*scale);
-            if(!clean)canvasText(ctx,text,px+11*scale,py+12*scale,13*scale,j===0?'#ffffff':t.muted,'700',pw-14*scale);
-          });
-        }else{
-          ['Overview','Analysis','Details'].forEach((text,j)=>{const pw=Math.min(112*scale,ew/3.2),gap=8*scale,px=x+j*(pw+gap),py=y;if(px+pw>x+ew)return;canvasColorFill(ctx,j?t.card:t.accent,px,py,pw,Math.min(eh,42*scale),8*scale);if(!clean)canvasText(ctx,text,px+12*scale,py+12*scale,12*scale,j?t.muted:'#ffffff','700',pw-12*scale);});
-        }
+        const g=window.LayoutStudioLibrary.navGeometry(i);
+        if(g.orientation==='vertical')canvasColorFill(ctx,t.card,x,y,ew,eh,Math.min(state.radius,17*scale));
+        g.buttons.forEach((b,j)=>{
+          const px=x+b.x,py=y+b.y,fs=Math.max(1,Math.min(13,b.h*.55,b.w/Math.max(3,b.label.length)*1.4));
+          canvasColorFill(ctx,j===0?t.accent:g.orientation==='vertical'?t.bg:t.card,px,py,b.w,b.h,Math.min(8,b.w/3,b.h/3));
+          if(!clean){ctx.save();rounded(ctx,px,py,b.w,b.h,Math.min(8,b.w/3,b.h/3));ctx.clip();canvasText(ctx,b.label,px+Math.min(5,b.w*.08),py+Math.max(0,(b.h-fs*1.2)/2),fs,j===0?'#ffffff':t.muted,'700',Math.max(1,b.w-Math.min(10,b.w*.16)));ctx.restore();}
+        });
       }
     }
     return canvas;
