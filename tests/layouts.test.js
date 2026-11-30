@@ -31,6 +31,15 @@
   }
   assert.equal(lib.navSettings({w:100,h:500}).orientation,'vertical');
   assert.equal(lib.navSettings({w:500,h:100,buttonCount:99}).buttonCount,12);
+  const snap=(rect,refs,opts={})=>lib.smartGuides(rect,refs,{width:1280,height:720,tolerance:7,...opts});
+  let g=snap({x:103,y:153,w:100,h:80},[{x:100,y:150,w:120,h:90}]);assert.equal(g.rect.x,100);assert.equal(g.rect.y,150);assert.ok(g.lines.length>=2);
+  g=snap({x:303,y:203,w:100,h:80},[{x:290,y:200,w:120,h:90}]);assert.equal(g.rect.x,300);assert.equal(g.rect.y,200);
+  g=snap({x:202,y:100,w:80,h:60},[{x:100,y:100,w:80,h:60},{x:300,y:100,w:80,h:60}]);assert.equal(g.rect.x,200);assert.equal(g.distances.length,2);assert.ok(g.distances.every(d=>d.value===20));
+  g=snap({x:301,y:100,w:80,h:60},[{x:100,y:100,w:80,h:60},{x:200,y:100,w:80,h:60}]);assert.equal(g.rect.x,300);assert.equal(g.distances.length,2);
+  g=snap({x:200,y:200,w:123,h:77},[{x:400,y:100,w:120,h:80}],{resize:true});assert.equal(g.rect.w,120);assert.equal(g.rect.h,80);assert.equal(g.matches.length,2);
+  g=snap({x:317,y:211,w:100,h:80},[],{grid:true});assert.equal(g.rect.x,320);assert.equal(g.rect.y,208);
+  g=snap({x:103,y:153,w:100,h:80},[{x:100,y:150,w:100,h:80}],{enabled:false,grid:false});assert.equal(g.rect.x,103);assert.equal(g.lines.length,0);
+  g=snap({x:1179,y:640,w:100,h:80},[],{grid:true});assert.ok(g.rect.x+g.rect.w<=1280&&g.rect.y+g.rect.h<=720);
   const signatures=new Set();
   assert.equal(lib.layoutCategories.length,8);
   assert.equal(Object.keys(lib.palettes).length,12);
@@ -63,7 +72,7 @@
     assert.ok(index.includes('./'+file),file+' missing HTML reference');
     assert.ok(fs.existsSync(file),file+' missing on disk');
   }
-  for(const id of ['layoutBackdrop','galleryGrid','galleryCategories','gallerySearch','quickGenerateBtn','galleryOpenBtn','sidebarGalleryBtn','gallerySector','galleryTheme']){
+  for(const id of ['layoutBackdrop','galleryGrid','galleryCategories','gallerySearch','quickGenerateBtn','galleryOpenBtn','sidebarGalleryBtn','gallerySector','galleryTheme','guidesToggle']){
     assert.ok(index.includes('id="'+id+'"'),id+' missing from UI');
   }
   console.log('PASS: 50 layouts, 50 unique compositions, 8 layout categories, 10 business sectors, '+checks+' layout/overlap checks, quick-builder combinations and UI assets');

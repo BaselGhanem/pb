@@ -410,6 +410,89 @@
     return scale(items,options.width||1280,options.height||720,'quick');
   }
   // Sizes are canvas pixels, not viewport units. Every row has an explicit height budget.
+  // Pure geometry: guides operate in canvas pixels, with a screen-pixel tolerance supplied by the editor.
+  function smartGuides(rect,others,options={}){
+    const width=Number(options.width)||1280,height=Number(options.height)||720;
+    const tolerance=Math.max(.5,Number(options.tolerance)||6),resize=!!options.resize,grid=!!options.grid,enabled=options.enabled!==false;
+    const result={...rect},lines=[],distances=[],matches=[];
+    const refs=others.filter(b=>b&&[b.x,b.y,b.w,b.h].every(Number.isFinite)&&b.w>0&&b.h>0);
+    const limit=(v,min,max)=>Math.min(Math.max(v,min),max);
+    const range=(b,axis)=>axis==='x'?[b.x,b.x+b.w]:[b.y,b.y+b.h];
+    const overlap=(a,b,axis)=>{const [s,e]=range(a,axis),[u,v]=range(b,axis);return Math.min(e,v)-Math.max(s,u);};
+    const orthDistance=(a,b,axis)=>Math.max(0,-overlap(a,b,axis==='x'?'y':'x'));
+    const guide=(axis,pos,start,end)=>({axis,pos,start,end});
+    const candidatesFor=(axis)=>{
+      const dim=axis==='x'?'w':'h',cross=axis==='x'?'y':'x',bound=axis==='x'?width:height;
+      const minSize=axis==='x'?(options.minW??24):(options.minH??5);
+      const start=result[axis],size=result[dim],end=start+size;
+      const min=resize?Math.min(minSize,Math.max(1,bound-start)):0,max=resize?Math.max(1,bound-start):Math.max(0,bound-size);
+      const current=resize?size:start,candidates=[];
+      const add=(value,kind,ref,extra={},priority=0)=>{
+        value=Math.round(value);
+        if(value<min||value>max||Math.abs(value-current)>tolerance)return;
+        const distance=ref?orthDistance(result,ref,axis):0;
+        candidates.push({value,kind,ref,...extra,score:Math.abs(value-current)+priority+Math.min(.45,distance*.001)});
+      };
+      if(enabled){
+        const anchors=resize?[{offset:0,kind:'edge'}]:[{offset:0,kind:'edge'},{offset:size/2,kind:'center'},{offset:size,kind:'edge'}];
+        const targets=[{pos:0,kind:'edge',ref:null},{pos:bound/2,kind:'center',ref:null},{pos:bound,kind:'edge',ref:null}];
+        for(const b of refs){const [s,e]=range(b,axis);targets.push({pos:s,kind:'edge',ref:b},{pos:(s+e)/2,kind:'center',ref:b},{pos:e,kind:'edge',ref:b});}
+        for(const target of targets)for(const anchor of anchors){
+          if(target.kind==='center'&&anchor.kind!=='center'&&!resize)continue;
+          if(target.kind!=='center'&&anchor.kind==='center')continue;
+          add(resize?target.pos-start:target.pos-anchor.offset,'align',target.ref,{pos:target.pos,offset:anchor.offset},target.kind==='center'?.1:0);
+        }
+        if(resize)for(const b of refs)add(b[dim],'size',b,{size:b[dim]},.18);
+        else {
+          // Equal space between adjacent boxes in a common row/column.
+          const relevant=refs.filter(b=>overlap(result,b,cross)>0);
+          const left=relevant.filter(b=>b[axis]+b[dim]<=start+tolerance).sort((a,b)=>(b[axis]+b[dim])-(a[axis]+a[dim]))[0];
+          const right=relevant.filter(b=>b[axis]>=end-tolerance).sort((a,b)=>a[axis]-b[axis])[0];
+          if(left&&right){
+            const gap=(right[axis]-left[axis]-left[dim]-size)/2;
+            if(gap>=0)add(left[axis]+left[dim]+gap,'gap',left,{pair:[left,right],gap},-.12);
+          }
+          // Repeat an existing adjacent gap on either side of a neighboring pair.
+          if(left){
+            const prior=relevant.filter(b=>b!==left&&b[axis]+b[dim]<=left[axis]&&overlap(b,left,cross)>0).sort((a,b)=>(b[axis]+b[dim])-(a[axis]+a[dim]))[0];
+            if(prior){const gap=left[axis]-prior[axis]-prior[dim];if(gap>=0)add(left[axis]+left[dim]+gap,'repeat',left,{pair:[prior,left],gap,side:'after'},.12);}
+          }
+          if(right){
+            const next=relevant.filter(b=>b!==right&&b[axis]>=right[axis]+right[dim]&&overlap(b,right,cross)>0).sort((a,b)=>a[axis]-b[axis])[0];
+            if(next){const gap=next[axis]-right[axis]-right[dim];if(gap>=0)add(right[axis]-gap-size,'repeat',right,{pair:[right,next],gap,side:'before'},.12);}
+          }
+        }
+      }
+      candidates.sort((a,b)=>a.score-b.score);
+      const best=candidates[0];
+      const chosen=limit(best?best.value:(grid?Math.round(current/8)*8:Math.round(current)),min,max);
+      if(resize)result[dim]=chosen;else result[axis]=chosen;
+      return best;
+    };
+    const bx=candidatesFor('x'),by=candidatesFor('y');
+    if(!enabled)return {rect:result,lines,distances,matches};
+    const measure=(a,b,axis)=>{
+      const dim=axis==='x'?'w':'h',cross=axis==='x'?'y':'x';
+      const from=a[axis]+a[dim],to=b[axis],lo=Math.max(a[cross],b[cross]),hi=Math.min(a[cross]+a[cross==='x'?'w':'h'],b[cross]+b[cross==='x'?'w':'h']);
+      if(to>=from&&hi>=lo)distances.push({axis,from,to,at:(lo+hi)/2,value:Math.round(to-from)});
+    };
+    for(const [axis,best] of [['x',bx],['y',by]]){
+      const dim=axis==='x'?'w':'h',cross=axis==='x'?'y':'x',crossDim=axis==='x'?'h':'w',bound=axis==='x'?height:width;
+      if(!best)continue;
+      if(best.kind==='align'){
+        const actual=resize?result[axis]+result[dim]:result[axis]+best.offset;
+        if(Math.abs(actual-best.pos)<=.51){
+          const aligned=refs.filter(b=>[b[axis],b[axis]+b[dim]/2,b[axis]+b[dim]].some(p=>Math.abs(p-best.pos)<=.51)&&orthDistance(result,b,axis)<=Math.max(180,bound*.35));
+          if(best.ref&&!aligned.includes(best.ref))aligned.push(best.ref);
+          const spans=[result,...aligned];
+          lines.push(guide(axis,best.pos,best.ref?Math.max(0,Math.min(...spans.map(b=>b[cross]))-8):0,best.ref?Math.min(bound,Math.max(...spans.map(b=>b[cross]+b[crossDim]))+8):bound));
+        }
+      }else if(best.kind==='size'&&Math.abs(result[dim]-best.size)<=.51)matches.push({axis,ref:best.ref,value:Math.round(result[dim])});
+      else if(best.kind==='gap'){measure(best.pair[0],result,axis);measure(result,best.pair[1],axis);}
+      else if(best.kind==='repeat'){measure(best.pair[0],best.pair[1],axis);if(best.side==='after')measure(best.pair[1],result,axis);else measure(result,best.pair[0],axis);}
+    }
+    return {rect:result,lines,distances,matches};
+  }
   function navSettings(item){
     const orientation=['horizontal','vertical'].includes(item.orientation)?item.orientation:(item.h>item.w?'vertical':'horizontal');
     const count=Math.max(1,Math.min(12,Math.round(Number(item.buttonCount)||3)));
@@ -475,5 +558,5 @@
     }
     return s+'</svg>';
   }
-  window.LayoutStudioLibrary={catalog,categories:sectors,layoutCategories,forms,palettes,createLayout,quickBuild,thumbnail,resolveRecord,migrateId,cardMetrics,navSettings,navGeometry};
+  window.LayoutStudioLibrary={catalog,categories:sectors,layoutCategories,forms,palettes,createLayout,quickBuild,thumbnail,resolveRecord,migrateId,cardMetrics,navSettings,navGeometry,smartGuides};
 })();
