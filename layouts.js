@@ -409,6 +409,25 @@
     add('divider',left,679,span,4);add('label',left,690,Math.min(700,span),18,'X ACADEMY / LAYOUT STUDIO');
     return scale(items,options.width||1280,options.height||720,'quick');
   }
+  // Sizes are canvas pixels, not viewport units. Every row has an explicit height budget.
+  function cardMetrics(item){
+    const w=Math.max(1,Number(item.w)||1),h=Math.max(1,Number(item.h)||1);
+    const pad=Math.min(18,Math.max(2,Math.floor(Math.min(w*.065,h*.09))));
+    const gap=Math.min(8,Math.max(2,Math.floor(h*.045)));
+    const innerW=Math.max(1,w-2*pad-2),innerH=Math.max(1,h-2*pad-2);
+    const title=Math.max(1,Math.min(15,Math.floor(innerH*.19),Math.floor(innerW*.12)));
+    const titleH=Math.ceil(title*1.2);
+    const note=Math.max(1,Math.min(11,Math.floor(innerH*.15)));
+    const noteH=Math.ceil(note*1.2)+4;
+    const hasNote=Boolean(item.note)&&innerH>=titleH+noteH+2*gap+18;
+    const valueSpace=Math.max(1,innerH-titleH-gap-(hasNote?noteH+gap:0));
+    const valueText=String(item.value||'$4.82M');
+    const value=Math.max(1,Math.min(43,Math.floor(valueSpace/1.12),Math.floor(innerW/Math.max(1,valueText.length)*1.55)));
+    const valueH=Math.ceil(value*1.1);
+    const pillH=Math.max(1,Math.min(30,innerH-titleH-gap));
+    const pillFont=Math.max(1,Math.min(12,Math.floor(pillH*.55),Math.floor(innerW/17)));
+    return {pad,gap,innerW,innerH,title,titleH,note,noteH,hasNote,value,valueH,pillH,pillFont,showCaption:innerW>=175};
+  }
   function thumbnail(record){
     const nodes=build(record),p=palettes[record.theme],W=1280,H=720;
     const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -417,8 +436,8 @@
       const {x,y,w,h,type}=n;
       if(['kpi','bar','line','donut','slicer','table'].includes(type)){
         s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${p.card}" stroke="${p.border}" stroke-width="2"/>`;
-        s+=`<text x="${x+17}" y="${y+29}" font-size="${Math.min(16,(w-34)/Math.max(5,n.title.length)*1.7)}" font-family="sans-serif" fill="${p.muted}">${safe(n.title.slice(0,40))}</text>`;
-        if(type==='kpi'){const size=Math.min(38,h*.32,(w-36)/Math.max(3,String(n.value).length)*1.65);s+=`<text x="${x+17}" y="${y+Math.min(h-12,Math.max(48,h*.62))}" font-family="sans-serif" font-weight="800" font-size="${size}" fill="${p.text}">${safe(n.value)}</text>`;if(n.note&&h>100)s+=`<text x="${x+17}" y="${y+h-14}" font-family="sans-serif" font-size="12" fill="${p.accent}">${safe(n.note)}</text>`;}
+        const m=cardMetrics(n);s+=`<text x="${x+m.pad+1}" y="${y+m.pad+1+m.title}" font-size="${Math.max(1,Math.min(m.title,(m.innerW)/Math.max(5,n.title.length)*1.7))}" font-family="sans-serif" fill="${p.muted}">${safe(n.title.slice(0,40))}</text>`;
+        if(type==='kpi'){const m=cardMetrics(n);s+=`<text x="${x+m.pad+1}" y="${y+m.pad+1+m.titleH+m.gap+m.value}" font-family="sans-serif" font-weight="800" font-size="${m.value}" fill="${p.text}">${safe(n.value)}</text>`;if(m.hasNote)s+=`<text x="${x+m.pad+1}" y="${y+h-m.pad-3}" font-family="sans-serif" font-size="${m.note}" fill="${p.accent}">${safe(n.note)}</text>`;}
         if(type==='bar'||type==='line'){
           const base=y+h-22,space=base-y-50,values=[.3,.51,.43,.7,.6,.78,.66,.91,.82];
           if(type==='bar'){values.forEach((v,i)=>{const q=(w-42)/values.length,hh=Math.max(3,v*space);s+=`<rect x="${x+21+i*q}" y="${base-hh}" width="${q*.57}" height="${hh}" rx="5" fill="${p.accent}" opacity="${i%3===0?.7:.94}"/>`;});}
@@ -426,7 +445,7 @@
         }
         if(type==='donut'){const rr=Math.min(w*.17,h*.25),cx=x+w*.45,cy=y+h*.57;s+=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${p.accent}" stroke-width="${rr*.57}" stroke-dasharray="${rr*3.3} ${rr*6.4}" transform="rotate(-90 ${cx} ${cy})"/><circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${p.series[0]}" stroke-width="${rr*.57}" stroke-dasharray="${rr*2.1} ${rr*6.4}" stroke-dashoffset="${-rr*3.4}" transform="rotate(-90 ${cx} ${cy})"/>`;}
         if(type==='table')for(let j=0;j<Math.min(10,Math.floor((h-55)/30));j++)s+=`<rect x="${x+18}" y="${y+56+j*30}" width="${w-36}" height="9" rx="4" fill="${p.muted}" opacity="${.25+j*.05}"/>`;
-        if(type==='slicer')for(let j=0;j<3;j++)s+=`<rect x="${x+17+j*Math.min(100,(w-34)/3)}" y="${y+Math.min(h-27,55)}" width="${Math.min(85,(w-42)/3)}" height="18" rx="7" fill="${j===0?p.accent:p.border}"/>`;
+        if(type==='slicer'&&m.pillH>=8)for(let j=0;j<3;j++)s+=`<rect x="${x+m.pad+1+j*m.innerW/3}" y="${y+m.pad+1+m.titleH+m.gap}" width="${Math.max(1,Math.min(85,m.innerW/3-4))}" height="${m.pillH}" rx="5" fill="${j===0?p.accent:p.border}"/>`;
       }else if(type==='title')s+=`<rect x="${x}" y="${y+11}" width="7" height="${h-19}" rx="3" fill="${p.accent}"/><text x="${x+20}" y="${y+43}" font-family="sans-serif" font-weight="800" font-size="38" fill="${p.text}">${safe(n.title.slice(0,25))}</text>`;
       else if(type==='label')s+=`<text x="${x}" y="${y+h*.65}" font-family="sans-serif" letter-spacing="3" font-size="14" fill="${p.muted}">${safe(n.title.slice(0,50))}</text>`;
       else if(type==='divider')s+=`<rect x="${x}" y="${y}" width="${w}" height="2" rx="1" fill="${p.accent}" opacity=".5"/>`;
@@ -437,5 +456,5 @@
     }
     return s+'</svg>';
   }
-  window.LayoutStudioLibrary={catalog,categories:sectors,layoutCategories,forms,palettes,createLayout,quickBuild,thumbnail,resolveRecord,migrateId};
+  window.LayoutStudioLibrary={catalog,categories:sectors,layoutCategories,forms,palettes,createLayout,quickBuild,thumbnail,resolveRecord,migrateId,cardMetrics};
 })();

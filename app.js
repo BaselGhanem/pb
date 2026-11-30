@@ -90,11 +90,13 @@
     if(i.type==='label')return `<div class="design-label">${esc(i.title)}</div>`;
     if(i.type==='divider')return '<div class="design-line"></div>';
     if(i.type==='nav')return `<div class="nav-pills${i.h>i.w?' vertical':''}"><span class="nav-pill active">Overview</span><span class="nav-pill">Analysis</span><span class="nav-pill">Details</span></div>`;
+    const m=window.LayoutStudioLibrary.cardMetrics(i);
+    const sizing=`--card-pad:${m.pad}px;--card-gap:${m.gap}px;--card-title:${m.title}px;--card-title-height:${m.titleH}px;--kpi-font:${m.value}px;--kpi-line:${m.valueH}px;--note-font:${m.note}px;--note-height:${m.noteH}px;--pill-height:${m.pillH}px;--pill-font:${m.pillFont}px`;
     const top=`<div class="visual-top"><span class="visual-title">${esc(i.title)}</span><span class="visual-menu">···</span></div>`;
-    if(i.type==='kpi')return `<div class="visual-card">${top}<div class="kpi-value">${esc(i.value||'$4.82M')}</div><div class="kpi-footer"><span class="kpi-change">↗ ${esc(i.note||'+12.8%')}</span><span>vs previous period</span></div></div>`;
+    if(i.type==='kpi')return `<div class="visual-card adaptive-kpi" style="${sizing}">${top}<div class="kpi-value">${esc(i.value||'$4.82M')}</div>${m.hasNote?`<div class="kpi-footer"><span class="kpi-change">↗ ${esc(i.note)}</span>${m.showCaption?'<span class="kpi-caption">vs previous period</span>':''}</div>`:''}</div>`;
     if(['bar','line','donut'].includes(i.type))return `<div class="visual-card">${top}<div class="chart-mock">${chartSvg(i.type,t)}</div></div>`;
     if(i.type==='table')return `<div class="visual-card">${top}<table class="table-mock"><tr><th>Category</th><th>Revenue</th><th>Growth</th></tr><tr><td>North</td><td>$1.52M</td><td>+15%</td></tr><tr><td>Central</td><td>$1.26M</td><td>+8%</td></tr><tr><td>South</td><td>$945K</td><td>+12%</td></tr></table></div>`;
-    if(i.type==='slicer')return `<div class="visual-card">${top}<div class="slicer-pills"><span class="slicer-pill active">All</span><span class="slicer-pill">North</span><span class="slicer-pill">South</span></div></div>`;
+    if(i.type==='slicer')return `<div class="visual-card adaptive-slicer" style="${sizing}">${top}<div class="slicer-pills"><span class="slicer-pill active">All</span><span class="slicer-pill">North</span><span class="slicer-pill">South</span></div></div>`;
     return '';
   }
   function paintStage(){
@@ -331,13 +333,29 @@
         rounded(ctx,x+.6,y+.6,ew-1.2,eh-1.2,r);ctx.lineWidth=1.2*scale;ctx.strokeStyle=t.border;ctx.stroke();
         if(clean)continue;
         const pad=Math.min(20*scale,ew*.09),fontSize=Math.max(10,16*scale);
+        if(i.type==='kpi'||i.type==='slicer'){
+          const m=window.LayoutStudioLibrary.cardMetrics(i),left=x+m.pad+1,top=y+m.pad+1;
+          ctx.save();
+          rounded(ctx,x+1,y+1,Math.max(1,ew-2),Math.max(1,eh-2),r);ctx.clip();
+          canvasText(ctx,i.title,left,top,m.title,t.muted,'600',m.innerW);
+          if(i.type==='kpi'){
+            canvasText(ctx,i.value||'$4.82M',left,top+m.titleH+m.gap,m.value,t.text,'800',m.innerW);
+            if(m.hasNote){
+              const ny=y+eh-m.pad-1-m.noteH;
+              const nw=Math.min(m.innerW,Math.max(30,Math.ceil((String(i.note).length+3)*m.note*.65)+10));
+              canvasColorFill(ctx,rgba(t.accent,.15),left,ny,nw,m.noteH,4);
+              canvasText(ctx,`↗ ${i.note}`,left+4,ny+2,m.note,t.accent,'700',Math.max(1,nw-8));
+              if(m.showCaption&&m.innerW-nw-m.gap>30)canvasText(ctx,'vs previous period',left+nw+m.gap,ny+2,m.note,t.muted,'600',m.innerW-nw-m.gap);
+            }
+          }else if(m.pillH>=8){
+            const pw=Math.max(1,(m.innerW-2*m.gap)/3),py=top+m.titleH+m.gap;
+            ['All','North','South'].forEach((name,j)=>{const px=left+j*(pw+m.gap);canvasColorFill(ctx,j?t.bg:t.accent,px,py,pw,m.pillH,5);canvasText(ctx,name,px+3,py+Math.max(0,(m.pillH-m.pillFont*1.2)/2),m.pillFont,j?t.muted:'#ffffff','600',Math.max(1,pw-6));});
+          }
+          ctx.restore();
+          continue;
+        }
         canvasText(ctx,i.title,x+pad,y+pad,fontSize,t.muted,'600',ew-pad*2);
         canvasText(ctx,'···',x+ew-pad-17*scale,y+pad,20*scale,t.muted);
-        if(i.type==='kpi'){
-          canvasText(ctx,i.value||'$1.24M',x+pad,y+eh*.41,Math.min(eh*.32,40*scale),t.text,'800',ew-pad*2);
-          canvasColorFill(ctx,rgba('#22b991',.15),x+pad,y+eh-34*scale,69*scale,22*scale,5*scale);
-          canvasText(ctx,`↗ ${i.note||'+12.8%'}`,x+pad+6*scale,y+eh-29*scale,11*scale,'#28c99c','700',65*scale);
-        }
         if(i.type==='bar'||i.type==='line'){
           const left=x+pad,right=x+ew-pad,top=y+55*scale,bottom=y+eh-23*scale;
           if(bottom<=top)continue;
@@ -362,9 +380,7 @@
           const rows=[['Category','Revenue','Growth'],['North','$1.52M','+15%'],['Central','$1.26M','+8%'],['South','$945K','+12%']];
           rows.forEach((row,j)=>{const yy=y+56*scale+j*36*scale;if(yy+20*scale>y+eh)return;canvasText(ctx,row[0],x+pad,yy,12*scale,j? t.text:t.muted,'600',ew*.32);canvasText(ctx,row[1],x+ew*.43,yy,12*scale,j?t.text:t.muted,'600',ew*.23);canvasText(ctx,row[2],x+ew*.76,yy,12*scale,j?t.text:t.muted,'600',ew*.18);ctx.strokeStyle=t.border;ctx.beginPath();ctx.moveTo(x+pad,yy+26*scale);ctx.lineTo(x+ew-pad,yy+26*scale);ctx.stroke();});
         }
-        if(i.type==='slicer'){
-          ['All','North','South'].forEach((name,j)=>{const px=x+pad+j*85*scale,py=y+eh*.54;if(px+70*scale>x+ew)return;canvasColorFill(ctx,j?t.bg:t.accent,px,py,73*scale,30*scale,7*scale);canvasText(ctx,name,px+12*scale,py+8*scale,12*scale,j?t.muted:'#ffffff','600');});
-        }
+
       }else if(i.type==='title'){
         canvasColorFill(ctx,t.accent,x,y+eh*.15,7*scale,eh*.7,4*scale);
         canvasText(ctx,i.title,x+22*scale,y+eh*.1,Math.min(eh*.65,42*scale),t.text,'800',ew-26*scale);

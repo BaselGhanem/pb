@@ -35,6 +35,7 @@
     const w=1280,h=720;
     const items=lib.createLayout(entry,w,h);
     check(items,w,h,entry.id);
+    for(const i of items.filter(i=>i.type==='kpi'||i.type==='slicer')){const m=lib.cardMetrics(i);if(i.type==='kpi'){assert.ok(m.titleH+m.gap+m.valueH+(m.hasNote?m.gap+m.noteH:0)<=m.innerH,entry.id+' KPI content exceeds card height');}else{assert.ok(m.titleH+m.gap+m.pillH<=m.innerH,entry.id+' slicer content exceeds card height');}}
     const sig=[w,h,items.filter(i=>!['title','label','divider'].includes(i.type)).map(i=>[i.x,i.y,i.w,i.h].join(':')).sort().join('|')].join('/');
     assert.ok(!signatures.has(sig),entry.id+' repeats another composition (ignoring colors, content and visual type)');signatures.add(sig);
     for(const sector of lib.categories){const variant=lib.resolveRecord(entry,sector.id,'arctic');const variantItems=lib.createLayout(variant,w,h);assert.equal(variantItems.map(i=>[i.type,i.x,i.y,i.w,i.h].join(':')).join('|'),items.map(i=>[i.type,i.x,i.y,i.w,i.h].join(':')).join('|'),entry.id+' sector changed geometry');}

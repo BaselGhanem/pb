@@ -13,3 +13,15 @@
   .center-panel{padding-bottom:min(42vh,330px)}
   .sidebar-right .inspector-operations{margin-top:8px}
 }
+
+/* Canvas cards use their own dimensions rather than browser viewport font sizes. */
+#stage .adaptive-kpi,#stage .adaptive-slicer{padding:var(--card-pad);gap:var(--card-gap);overflow:hidden;min-width:0;min-height:0}
+#stage .adaptive-kpi .visual-top,#stage .adaptive-slicer .visual-top{height:var(--card-title-height);min-height:var(--card-title-height);flex:none;gap:4px}
+#stage .adaptive-kpi .visual-title,#stage .adaptive-slicer .visual-title{font-size:var(--card-title);line-height:var(--card-title-height);min-width:0}
+#stage .adaptive-kpi .visual-menu,#stage .adaptive-slicer .visual-menu{font-size:var(--card-title);line-height:1;flex:none;letter-spacing:1px}
+#stage .adaptive-kpi .kpi-value{font-size:var(--kpi-font);line-height:var(--kpi-line);height:var(--kpi-line);min-height:var(--kpi-line);flex:none;margin:0;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage .adaptive-kpi .kpi-footer{margin:0;margin-top:auto;flex:none;height:var(--note-height);min-height:var(--note-height);gap:var(--card-gap);font-size:var(--note-font);line-height:1.2;white-space:nowrap;overflow:hidden}
+#stage .adaptive-kpi .kpi-change{font-size:var(--note-font);line-height:1.2;padding:2px 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;flex:none}
+#stage .adaptive-kpi .kpi-caption{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#stage .adaptive-slicer .slicer-pills{display:flex;flex:none;flex-wrap:nowrap;gap:var(--card-gap);margin:0;min-width:0;height:var(--pill-height)}
+#stage .adaptive-slicer .slicer-pill{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;height:100%;padding:0 2px;font-size:var(--pill-font);line-height:1;white-space:nowrap;overflow:hidden;border-radius:5px}
