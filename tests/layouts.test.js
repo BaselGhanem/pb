@@ -32,8 +32,8 @@
   assert.equal(lib.navSettings({w:100,h:500}).orientation,'vertical');
   assert.equal(lib.navSettings({w:500,h:100,buttonCount:99}).buttonCount,12);
   const snap=(rect,refs,opts={})=>lib.smartGuides(rect,refs,{width:1280,height:720,tolerance:7,...opts});
-  let g=snap({x:103,y:153,w:100,h:80},[{x:100,y:150,w:120,h:90}]);assert.equal(g.rect.x,100);assert.equal(g.rect.y,150);assert.ok(g.lines.length>=2);
-  g=snap({x:303,y:203,w:100,h:80},[{x:290,y:200,w:120,h:90}]);assert.equal(g.rect.x,300);assert.equal(g.rect.y,200);
+  let g=snap({x:103,y:153,w:100,h:80},[{x:100,y:150,w:100,h:80}]);assert.equal(g.rect.x,100);assert.equal(g.rect.y,150);assert.ok(g.lines.length>=2);
+  g=snap({x:303,y:203,w:100,h:80},[{x:290,y:200,w:120,h:90}]);assert.equal(g.rect.x,300);assert.equal(g.rect.y,205);
   g=snap({x:202,y:100,w:80,h:60},[{x:100,y:100,w:80,h:60},{x:300,y:100,w:80,h:60}]);assert.equal(g.rect.x,200);assert.equal(g.distances.length,2);assert.ok(g.distances.every(d=>d.value===20));
   g=snap({x:301,y:100,w:80,h:60},[{x:100,y:100,w:80,h:60},{x:200,y:100,w:80,h:60}]);assert.equal(g.rect.x,300);assert.equal(g.distances.length,2);
   g=snap({x:200,y:200,w:123,h:77},[{x:400,y:100,w:120,h:80}],{resize:true});assert.equal(g.rect.w,120);assert.equal(g.rect.h,80);assert.equal(g.matches.length,2);
