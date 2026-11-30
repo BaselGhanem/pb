@@ -10,9 +10,9 @@ https://baselghanem.github.io/pb/
 2. Filter by analytical use and independently select a business sector and theme.
 3. Choose a preview to apply it directly to your editable canvas.
 
-The library contains **50 distinct dashboard compositions** across **9 analytical categories**, with 10 independently selectable business sectors and 3 visual themes. Five mobile compositions use a real 720 × 1280 portrait canvas. Retail Executive Overview remains featured, with its original geometry and default Retail content. Existing local favorites are mapped to their corresponding generic layout; saved projects are not changed.
+The library contains **50 distinct dashboard compositions** across **8 analytical categories**, with 10 independently selectable business sectors and 3 visual themes. All 50 library compositions are designed for desktop landscape canvases. Retail Executive Overview remains featured, with its original geometry and default Retail content. Existing local favorites are mapped to their corresponding generic layout; saved projects are not changed.
 
-Categories: Executive (6), Analytical (8), Operational (6), KPI Scorecards (5), Comparison (5), Table-Centric (5), Financial (5), Modern & Creative (5), Mobile (5).
+Categories: Executive (6), Analytical (9), Operational (7), KPI Scorecards (6), Comparison (5), Table-Centric (5), Financial (6), Modern & Creative (6).
 
 ## Quick Builder
 Alternatively, select Quick Builder, choose the category, number of KPI cards (2, 3, 4 or 6), number of charts (1, 2 or 3), and top or side navigation. One click automatically builds an aligned layout. It preserves the current canvas dimensions and colors.

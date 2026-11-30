@@ -477,7 +477,7 @@
       return `<article class="layout-card">
         <div class="layout-card-tags"><span>${esc(record.category)}</span><span>${esc(tag)}</span></div>
         <button class="layout-preview-button" type="button" data-choose-layout="${esc(record.id)}" aria-label="Use ${esc(record.name)}">
-          <div class="layout-card-preview${record.mobile?' portrait-preview':''}">${library.thumbnail(preview)}<div class="layout-card-sheen"></div><div class="layout-card-overlay"><b>Use this layout ↗</b></div></div>
+          <div class="layout-card-preview">${library.thumbnail(preview)}<div class="layout-card-sheen"></div><div class="layout-card-overlay"><b>Use this layout ↗</b></div></div>
         </button>
         <div class="layout-card-bottom">
           <div class="layout-card-meta"><strong>${esc(record.name)}</strong><small>${esc(record.description)}</small></div>
@@ -492,8 +492,7 @@
     if(!original)return;
     const selectedLayout=library.resolveRecord(original,view.sector,view.theme);
     update(s=>{
-      if(selectedLayout.mobile){s.width=720;s.height=1280;}
-      else if(library.catalog.find(x=>x.id===s.layoutId)?.mobile&&s.height>s.width){s.width=1280;s.height=720;}
+      if(s.height>s.width){s.width=1280;s.height=720;}
       s.items=library.createLayout(selectedLayout,s.width,s.height);
       s.name=selectedLayout.name.replace(' · ',' — ');
       s.layoutId=selectedLayout.id;
