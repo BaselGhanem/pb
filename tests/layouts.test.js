@@ -78,7 +78,7 @@
     assert.ok(index.includes('./'+file),file+' missing HTML reference');
     assert.ok(fs.existsSync(file),file+' missing on disk');
   }
-  for(const id of ['layoutBackdrop','galleryGrid','galleryCategories','gallerySearch','quickGenerateBtn','galleryOpenBtn','sidebarGalleryBtn','gallerySector','galleryTheme']){
+  for(const id of ['layoutBackdrop','galleryGrid','galleryCategories','gallerySearch','quickGenerateBtn','galleryOpenBtn','sidebarGalleryBtn','gallerySector','galleryTheme','fullscreenBtn','fitBtn']){
     assert.ok(index.includes('id="'+id+'"'),id+' missing from UI');
   }
   console.log('PASS: 50 layouts, 50 unique compositions, 8 layout categories, 10 business sectors, '+checks+' layout/overlap checks, quick-builder combinations and UI assets');

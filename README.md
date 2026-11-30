@@ -37,3 +37,6 @@ Use the PNG as a Power BI page background, import the report theme, then place a
 Static website, no registration, Firebase, backend, or JavaScript runtime libraries required.
 
 Copyright X Academy. All rights reserved.
+
+### Full screen
+The Full Screen button opens a canvas-focused workspace using the browser Fullscreen API, with a viewport fallback when native fullscreen is unavailable. The separate Fit Canvas button adjusts zoom without entering fullscreen. Press Esc or use the same button to exit.

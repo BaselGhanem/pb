@@ -159,6 +159,37 @@
     $('#gridToggle').checked=state.grid;$('#snapToggle').checked=state.snap;
     $('#undoBtn').disabled=past.length===0;$('#redoBtn').disabled=future.length===0;
   }
+  let fullScreenMode=false,fullScreenBusy=false,fullScreenNative=false,previousZoom=null;
+  function syncFullScreen(active){
+    if(active===fullScreenMode)return;
+    const app=$('#app'),button=$('#fullscreenBtn');
+    if(active){previousZoom={mode:zoomMode,value:zoom};zoomMode='fit';}
+    else if(previousZoom){zoomMode=previousZoom.mode;zoom=previousZoom.value;previousZoom=null;}
+    fullScreenMode=active;app.classList.toggle('canvas-fullscreen',active);
+    button.setAttribute('aria-pressed',String(active));
+    const label=active?'Exit full screen':'Enter full screen';button.title=label;button.setAttribute('aria-label',label);
+    const path=button.querySelector('path');path.setAttribute('d',active?'M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5':'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5');
+    requestAnimationFrame(()=>applyScale());
+  }
+  function nativeFullScreenElement(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
+  function onFullScreenChange(){
+    if(nativeFullScreenElement()===$('#app')){fullScreenNative=true;syncFullScreen(true);}
+    else if(fullScreenNative){fullScreenNative=false;syncFullScreen(false);}
+  }
+  async function toggleFullScreen(){
+    if(fullScreenBusy)return;fullScreenBusy=true;
+    const app=$('#app');
+    try{
+      if(fullScreenMode){
+        if(nativeFullScreenElement()===app){const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit)await exit.call(document);}
+        fullScreenNative=false;syncFullScreen(false);return;
+      }
+      const enter=app.requestFullscreen||app.webkitRequestFullscreen;
+      if(enter){try{await enter.call(app);fullScreenNative=nativeFullScreenElement()===app;}catch(error){fullScreenNative=false;}}
+      syncFullScreen(true);
+    }catch(error){notify('Unable to exit full screen. Press Esc or use browser controls.',true);}
+    finally{fullScreenBusy=false;}
+  }
   function fitScale(){
     const view=$('#canvasViewport');
     return Math.max(.08,Math.min((view.clientWidth-34)/state.width,(view.clientHeight-34)/state.height,1.4));
@@ -331,6 +362,9 @@
     $('#projectName').addEventListener('change',e=>update(s=>s.name=e.target.value.trim().slice(0,60)||'Untitled Dashboard'));
     $('#undoBtn').addEventListener('click',undo);$('#redoBtn').addEventListener('click',redo);
     $('#fitBtn').addEventListener('click',()=>{zoomMode='fit';applyScale();});
+    $('#fullscreenBtn').addEventListener('click',toggleFullScreen);
+    document.addEventListener('fullscreenchange',onFullScreenChange);
+    document.addEventListener('webkitfullscreenchange',onFullScreenChange);
     $('#zoomInBtn').addEventListener('click',()=>{zoomMode='manual';zoom+=.1;applyScale();});
     $('#zoomOutBtn').addEventListener('click',()=>{zoomMode='manual';zoom-=.1;applyScale();});
     $('#exportBtn').addEventListener('click',()=>openModal(true));$('#closeExport').addEventListener('click',()=>openModal(false));
@@ -344,6 +378,7 @@
     if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(zoomMode==='fit')applyScale();}).observe($('#canvasViewport'));
     document.addEventListener('keydown',e=>{
       if(e.key==='Escape'&&pointer){e.preventDefault();cancelPointer();return;}
+      if(e.key==='Escape'&&fullScreenMode&&!nativeFullScreenElement()){e.preventDefault();toggleFullScreen();return;}
       const typing=e.target.matches('input,textarea,select,[contenteditable=true]');
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}
       else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}
