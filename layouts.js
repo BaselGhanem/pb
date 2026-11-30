@@ -28,7 +28,7 @@
   ];
   const layoutCategories=["Executive","Analytical","Operational","KPI Scorecards","Comparison","Table-Centric","Financial","Modern & Creative"];
   const legacyForms=[["overview","Executive",0,"arctic"],["navigation","Operational",4,"midnight"],["scorecard","KPI Scorecards",0,"arctic"],["spotlight","Executive",0,"midnight"],["analytics","Analytical",1,"arctic"],["matrix","Analytical",1,"ocean"],["ribbon","KPI Scorecards",1,"ocean"],["threecol","Table-Centric",8,"arctic"],["compare","Comparison",1,"midnight"],["pulse","KPI Scorecards",4,"arctic"],["control","Operational",4,"ocean"],["minimal","Modern & Creative",0,"arctic"]];
-  const compositions=[["executive-brief","Executive Brief","Executive",0,"arctic","Two headline metrics, trend, mix and scorecard","k 0 0 6 3;k 6 0 6 3;l 0 3 8 5;d 8 3 4 5;t 0 8 12 4"],["strategy-cascade","Strategy Cascade","Executive",0,"midnight","Lead KPI with cascading strategic indicators","k 0 0 5 6;k 5 0 7 3;k 5 3 7 3;b 0 6 4 6;l 4 6 8 6"],["board-pulse","Board Pulse","Executive",0,"ocean","Four metrics, a central trend and supporting evidence","k 0 0 3 3;k 3 0 3 3;k 6 0 3 3;k 9 0 3 3;l 0 3 12 4;b 0 7 5 5;t 5 7 7 5"],["trend-lab","Trend Lab","Analytical",1,"arctic","Wide time-series with three diagnostic panels","l 0 0 12 7;b 0 7 4 5;l 4 7 4 5;d 8 7 4 5"],["driver-tree","Driver Analysis","Analytical",1,"midnight","Large driver chart with a ranked breakdown","k 0 0 4 3;k 4 0 4 3;k 8 0 4 3;b 0 3 7 9;t 7 3 5 5;d 7 8 5 4"],["detail-lens","Detail Lens","Analytical",8,"arctic","Filters, overview and a detailed evidence table","s 0 0 3 3;s 0 3 3 3;s 0 6 3 6;l 3 0 9 5;b 3 5 4 7;t 7 5 5 7"],["small-multiples","Small Multiples","Analytical",1,"ocean","Six evenly sized analytical panels","l 0 0 4 6;l 4 0 4 6;l 8 0 4 6;b 0 6 4 6;b 4 6 4 6;b 8 6 4 6"],["distribution-lab","Distribution Lab","Analytical",8,"arctic","Large distribution plus two segment views","d 0 0 6 8;b 6 0 6 4;b 6 4 6 4;t 0 8 12 4"],["drilldown-workbench","Drilldown Workbench","Analytical",1,"midnight","Summary trend with layered breakdowns and detail","l 0 0 7 5;k 7 0 5 3;k 7 3 5 2;b 0 5 5 7;t 5 5 7 7"],["shift-monitor","Shift Monitor","Operational",4,"ocean","Status metrics on the left, queue and throughput on the right","k 0 0 3 3;k 0 3 3 3;k 0 6 3 3;k 0 9 3 3;t 3 0 9 7;l 3 7 9 5"],["service-queue","Service Queue","Operational",6,"arctic","Dominant work queue with service metrics","k 0 0 6 3;k 6 0 6 3;t 0 3 8 9;b 8 3 4 5;d 8 8 4 4"],["capacity-planner","Capacity Planner","Operational",4,"midnight","Capacity and utilization with a planning table","b 0 0 8 6;k 8 0 4 3;k 8 3 4 3;t 0 6 12 6"],["incident-board","Incident Board","Operational",4,"ocean","Incident queue, severity and trend with right-hand filters","t 0 0 8 8;s 8 0 4 2;k 8 2 4 3;d 8 5 4 7;l 0 8 8 4"],["metric-wall","Metric Wall","KPI Scorecards",0,"midnight","Twelve equal KPI cards for a dense scorecard","k 0 0 3 4;k 3 0 3 4;k 6 0 3 4;k 9 0 3 4;k 0 4 3 4;k 3 4 3 4;k 6 4 3 4;k 9 4 3 4;k 0 8 3 4;k 3 8 3 4;k 6 8 3 4;k 9 8 3 4"],["north-star","North Star Metrics","KPI Scorecards",0,"arctic","Central headline KPI with supporting metric columns","k 0 0 3 4;k 0 4 3 4;k 3 0 6 8;k 9 0 3 4;k 9 4 3 4;l 0 8 12 4"],["period-duel","Period Duel","Comparison",1,"arctic","Two equivalent columns with independent period filters","s 0 0 6 2;s 6 0 6 2;k 0 2 6 3;k 6 2 6 3;l 0 5 6 7;l 6 5 6 7"],["segment-faceoff","Segment Faceoff","Comparison",8,"midnight","Three segment columns with matched KPI and chart","k 0 0 4 3;k 4 0 4 3;k 8 0 4 3;b 0 3 4 9;b 4 3 4 9;b 8 3 4 9"],["actual-vs-target","Actual vs Target","Comparison",1,"ocean","Target and actual metrics with variance and detail","k 0 0 4 3;k 4 0 4 3;k 8 0 4 3;b 0 3 12 5;t 0 8 12 4"],["benchmark-panel","Benchmark Panel","Comparison",4,"arctic","Two tall benchmark charts flanking a scorecard","b 0 0 4 12;k 4 0 4 3;k 4 3 4 3;t 4 6 4 6;b 8 0 4 12"],["transaction-ledger","Transaction Ledger","Table-Centric",2,"arctic","Full-width detailed ledger with compact filters","s 0 0 4 2;s 4 0 4 2;s 8 0 4 2;t 0 2 12 10"],["account-explorer","Account Explorer","Table-Centric",8,"midnight","Wide account list with right-side insights","t 0 0 8 12;k 8 0 4 4;l 8 4 4 4;d 8 8 4 4"],["master-detail","Master & Detail","Table-Centric",9,"ocean","Two linked tables with a focused detail panel","t 0 0 5 8;t 5 0 7 8;k 0 8 4 4;b 4 8 8 4"],["ranking-desk","Ranking Desk","Table-Centric",1,"arctic","Leaderboard and ranked chart beneath metric strip","k 0 0 3 3;k 3 0 3 3;k 6 0 3 3;k 9 0 3 3;t 0 3 7 9;b 7 3 5 9"],["profit-bridge","Profit Bridge","Financial",2,"arctic","Profit KPIs and a bridge-sized financial analysis panel","k 0 0 4 3;k 4 0 4 3;k 8 0 4 3;b 0 3 8 6;t 8 3 4 9;l 0 9 8 3"],["cashflow-desk","Cash Flow Desk","Financial",2,"midnight","Cash trend, liquidity metrics and cash movement detail","l 0 0 12 5;k 0 5 3 3;k 3 5 3 3;t 6 5 6 7;b 0 8 6 4"],["budget-control","Budget Control","Financial",2,"ocean","Budget filters, utilization and variance detail","s 0 0 3 2;k 0 2 3 5;k 0 7 3 5;b 3 0 9 6;t 3 6 9 6"],["balance-sheet","Balance Sheet","Financial",2,"arctic","Balanced financial statement columns and summary","t 0 0 6 9;t 6 0 6 9;k 0 9 6 3;k 6 9 6 3"],["expense-anatomy","Expense Anatomy","Financial",2,"midnight","Expense breakdown and supporting category detail","d 0 0 5 7;b 5 0 7 7;k 0 7 5 5;t 5 7 7 5"],["asymmetric-bento","Asymmetric Bento","Modern & Creative",5,"arctic","Editorial bento grid with varied panel sizes","k 0 0 4 5;l 4 0 8 5;d 0 5 4 7;k 4 5 4 3;b 8 5 4 7;t 4 8 4 4"],["cinematic-strip","Cinematic Strip","Modern & Creative",5,"midnight","Panoramic trend framed by a vertical metric stack","l 0 0 9 8;k 9 0 3 4;k 9 4 3 4;d 0 8 4 4;b 4 8 8 4"],["editorial-columns","Editorial Columns","Modern & Creative",0,"arctic","Hero chart with an editorial side column","b 0 0 7 12;k 7 0 5 4;d 7 4 5 4;l 7 8 5 4"],["gallery-grid","Gallery Grid","Modern & Creative",5,"ocean","Large lead panel and two stacked smaller columns","d 0 0 6 12;l 6 0 3 6;b 9 0 3 6;k 6 6 6 3;t 6 9 6 3"],["filter-command","Filter Command Center","Analytical",1,"arctic","Full-width filter ribbon, large trend and detailed comparison","s 0 0 4 2;s 4 0 4 2;s 8 0 4 2;l 0 2 8 6;b 8 2 4 6;t 0 8 12 4"],["territory-portfolio","Territory Portfolio","Operational",1,"ocean","Territory performance with a wide ranking and four summary signals","b 0 0 7 12;k 7 0 5 3;k 7 3 5 3;k 7 6 5 3;k 7 9 5 3"],["metric-pyramid","Metric Pyramid","KPI Scorecards",0,"arctic","Single headline metric above three indicators and four supporting metrics","k 0 0 12 4;k 0 4 4 4;k 4 4 4 4;k 8 4 4 4;k 0 8 3 4;k 3 8 3 4;k 6 8 3 4;k 9 8 3 4"],["dual-ledger","Dual Ledger","Financial",2,"midnight","Central financial trend with independent left and right statements","t 0 0 3 12;k 3 0 6 3;l 3 3 6 6;k 3 9 6 3;t 9 0 3 12"],["panorama","Panorama","Modern & Creative",5,"arctic","Panoramic insight with asymmetric metric and chart band","l 0 0 12 6;k 0 6 2 6;d 2 6 4 6;b 6 6 6 6"]];
+  const compositions=[["executive-brief","Executive Brief","Executive",0,"arctic","Two headline metrics, trend, mix and scorecard","k 0 0 6 3;k 6 0 6 3;l 0 3 8 5;d 8 3 4 5;t 0 8 12 4"],["strategy-cascade","Strategy Cascade","Executive",0,"navy","Lead KPI with cascading strategic indicators","k 0 0 5 6;k 5 0 7 3;k 5 3 7 3;b 0 6 4 6;l 4 6 8 6"],["board-pulse","Board Pulse","Executive",0,"graphite","Four metrics, a central trend and supporting evidence","k 0 0 3 3;k 3 0 3 3;k 6 0 3 3;k 9 0 3 3;l 0 3 12 4;b 0 7 5 5;t 5 7 7 5"],["trend-lab","Trend Lab","Analytical",1,"arctic","Wide time-series with three diagnostic panels","l 0 0 12 7;b 0 7 4 5;l 4 7 4 5;d 8 7 4 5"],["driver-tree","Driver Analysis","Analytical",1,"midnight","Large driver chart with a ranked breakdown","k 0 0 4 3;k 4 0 4 3;k 8 0 4 3;b 0 3 7 9;t 7 3 5 5;d 7 8 5 4"],["detail-lens","Detail Lens","Analytical",8,"slate","Filters, overview and a detailed evidence table","s 0 0 3 3;s 0 3 3 3;s 0 6 3 6;l 3 0 9 5;b 3 5 4 7;t 7 5 5 7"],["small-multiples","Small Multiples","Analytical",1,"plum","Six evenly sized analytical panels","l 0 0 4 6;l 4 0 4 6;l 8 0 4 6;b 0 6 4 6;b 4 6 4 6;b 8 6 4 6"],["distribution-lab","Distribution Lab","Analytical",8,"sage","Large distribution plus two segment views","d 0 0 6 8;b 6 0 6 4;b 6 4 6 4;t 0 8 12 4"],["drilldown-workbench","Drilldown Workbench","Analytical",1,"midnight","Summary trend with layered breakdowns and detail","l 0 0 7 5;k 7 0 5 3;k 7 3 5 2;b 0 5 5 7;t 5 5 7 7"],["shift-monitor","Shift Monitor","Operational",4,"ocean","Status metrics on the left, queue and throughput on the right","k 0 0 3 3;k 0 3 3 3;k 0 6 3 3;k 0 9 3 3;t 3 0 9 7;l 3 7 9 5"],["service-queue","Service Queue","Operational",6,"linen","Dominant work queue with service metrics","k 0 0 6 3;k 6 0 6 3;t 0 3 8 9;b 8 3 4 5;d 8 8 4 4"],["capacity-planner","Capacity Planner","Operational",4,"forest","Capacity and utilization with a planning table","b 0 0 8 6;k 8 0 4 3;k 8 3 4 3;t 0 6 12 6"],["incident-board","Incident Board","Operational",4,"ocean","Incident queue, severity and trend with right-hand filters","t 0 0 8 8;s 8 0 4 2;k 8 2 4 3;d 8 5 4 7;l 0 8 8 4"],["metric-wall","Metric Wall","KPI Scorecards",0,"graphite","Twelve equal KPI cards for a dense scorecard","k 0 0 3 4;k 3 0 3 4;k 6 0 3 4;k 9 0 3 4;k 0 4 3 4;k 3 4 3 4;k 6 4 3 4;k 9 4 3 4;k 0 8 3 4;k 3 8 3 4;k 6 8 3 4;k 9 8 3 4"],["north-star","North Star Metrics","KPI Scorecards",0,"rose","Central headline KPI with supporting metric columns","k 0 0 3 4;k 0 4 3 4;k 3 0 6 8;k 9 0 3 4;k 9 4 3 4;l 0 8 12 4"],["period-duel","Period Duel","Comparison",1,"arctic","Two equivalent columns with independent period filters","s 0 0 6 2;s 6 0 6 2;k 0 2 6 3;k 6 2 6 3;l 0 5 6 7;l 6 5 6 7"],["segment-faceoff","Segment Faceoff","Comparison",8,"midnight","Three segment columns with matched KPI and chart","k 0 0 4 3;k 4 0 4 3;k 8 0 4 3;b 0 3 4 9;b 4 3 4 9;b 8 3 4 9"],["actual-vs-target","Actual vs Target","Comparison",1,"ocean","Target and actual metrics with variance and detail","k 0 0 4 3;k 4 0 4 3;k 8 0 4 3;b 0 3 12 5;t 0 8 12 4"],["benchmark-panel","Benchmark Panel","Comparison",4,"slate","Two tall benchmark charts flanking a scorecard","b 0 0 4 12;k 4 0 4 3;k 4 3 4 3;t 4 6 4 6;b 8 0 4 12"],["transaction-ledger","Transaction Ledger","Table-Centric",2,"arctic","Full-width detailed ledger with compact filters","s 0 0 4 2;s 4 0 4 2;s 8 0 4 2;t 0 2 12 10"],["account-explorer","Account Explorer","Table-Centric",8,"navy","Wide account list with right-side insights","t 0 0 8 12;k 8 0 4 4;l 8 4 4 4;d 8 8 4 4"],["master-detail","Master & Detail","Table-Centric",9,"ocean","Two linked tables with a focused detail panel","t 0 0 5 8;t 5 0 7 8;k 0 8 4 4;b 4 8 8 4"],["ranking-desk","Ranking Desk","Table-Centric",1,"sand","Leaderboard and ranked chart beneath metric strip","k 0 0 3 3;k 3 0 3 3;k 6 0 3 3;k 9 0 3 3;t 0 3 7 9;b 7 3 5 9"],["profit-bridge","Profit Bridge","Financial",2,"linen","Profit KPIs and a bridge-sized financial analysis panel","k 0 0 4 3;k 4 0 4 3;k 8 0 4 3;b 0 3 8 6;t 8 3 4 9;l 0 9 8 3"],["cashflow-desk","Cash Flow Desk","Financial",2,"midnight","Cash trend, liquidity metrics and cash movement detail","l 0 0 12 5;k 0 5 3 3;k 3 5 3 3;t 6 5 6 7;b 0 8 6 4"],["budget-control","Budget Control","Financial",2,"ocean","Budget filters, utilization and variance detail","s 0 0 3 2;k 0 2 3 5;k 0 7 3 5;b 3 0 9 6;t 3 6 9 6"],["balance-sheet","Balance Sheet","Financial",2,"arctic","Balanced financial statement columns and summary","t 0 0 6 9;t 6 0 6 9;k 0 9 6 3;k 6 9 6 3"],["expense-anatomy","Expense Anatomy","Financial",2,"forest","Expense breakdown and supporting category detail","d 0 0 5 7;b 5 0 7 7;k 0 7 5 5;t 5 7 7 5"],["asymmetric-bento","Asymmetric Bento","Modern & Creative",5,"rose","Editorial bento grid with varied panel sizes","k 0 0 4 5;l 4 0 8 5;d 0 5 4 7;k 4 5 4 3;b 8 5 4 7;t 4 8 4 4"],["cinematic-strip","Cinematic Strip","Modern & Creative",5,"plum","Panoramic trend framed by a vertical metric stack","l 0 0 9 8;k 9 0 3 4;k 9 4 3 4;d 0 8 4 4;b 4 8 8 4"],["editorial-columns","Editorial Columns","Modern & Creative",0,"linen","Hero chart with an editorial side column","b 0 0 7 12;k 7 0 5 4;d 7 4 5 4;l 7 8 5 4"],["gallery-grid","Gallery Grid","Modern & Creative",5,"sage","Large lead panel and two stacked smaller columns","d 0 0 6 12;l 6 0 3 6;b 9 0 3 6;k 6 6 6 3;t 6 9 6 3"],["filter-command","Filter Command Center","Analytical",1,"arctic","Full-width filter ribbon, large trend and detailed comparison","s 0 0 4 2;s 4 0 4 2;s 8 0 4 2;l 0 2 8 6;b 8 2 4 6;t 0 8 12 4"],["territory-portfolio","Territory Portfolio","Operational",1,"ocean","Territory performance with a wide ranking and four summary signals","b 0 0 7 12;k 7 0 5 3;k 7 3 5 3;k 7 6 5 3;k 7 9 5 3"],["metric-pyramid","Metric Pyramid","KPI Scorecards",0,"arctic","Single headline metric above three indicators and four supporting metrics","k 0 0 12 4;k 0 4 4 4;k 4 4 4 4;k 8 4 4 4;k 0 8 3 4;k 3 8 3 4;k 6 8 3 4;k 9 8 3 4"],["dual-ledger","Dual Ledger","Financial",2,"midnight","Central financial trend with independent left and right statements","t 0 0 3 12;k 3 0 6 3;l 3 3 6 6;k 3 9 6 3;t 9 0 3 12"],["panorama","Panorama","Modern & Creative",5,"sand","Panoramic insight with asymmetric metric and chart band","l 0 0 12 6;k 0 6 2 6;d 2 6 4 6;b 6 6 6 6"]];
   const catalog=legacyForms.map(([form,category,sectorIndex,theme])=>{
     const f=forms.find(x=>x[0]===form);
     return {id:form,name:f[1],shortName:f[1],description:f[3],category,sectorIndex,form,density:f[2],theme,featured:form==='overview'||form==='analytics'};
@@ -38,13 +38,250 @@
     const cells=raw.split(';').map(cell=>{const [type,...bounds]=cell.split(' ');return [type,...bounds.map(Number)];});
     catalog.push({id,name,shortName:name,description,category,sectorIndex,form:id,density:cells.length>7?'Detailed':cells.length<5?'Simple':'Balanced',theme,cells,featured:['asymmetric-bento','trend-lab','filter-command'].includes(id)});
   }
-  const resolveRecord=(record,sector,theme)=>({...record,sectorIndex:sectors.find(s=>s.id===sector)?.index??record.sectorIndex,theme:['midnight','ocean','arctic'].includes(theme)?theme:record.theme});
+  const resolveRecord=(record,sector,theme)=>({...record,sectorIndex:sectors.find(s=>s.id===sector)?.index??record.sectorIndex,theme:Object.prototype.hasOwnProperty.call(palettes,theme)?theme:record.theme});
   const migrateId=id=>catalog.some(r=>r.id===id)?id:legacyForms.find(([form])=>sectors.some(s=>id===s.id.toLowerCase()+'-'+form))?.[0]||id;
   const palettes={
-    midnight:{bg:'#0b1426',card:'#15263d',border:'#29405a',accent:'#099999',text:'#effaff',muted:'#8faabd'},
-    ocean:{bg:'#08252c',card:'#103b43',border:'#28575e',accent:'#27bfae',text:'#f2ffff',muted:'#94c3c8'},
-    arctic:{bg:'#f0f5f9',card:'#ffffff',border:'#d5e3e9',accent:'#099999',text:'#1b3444',muted:'#63808d'}
-  };
+  "midnight": {
+    "name": "Midnight Teal",
+    "desc": "Executive · Premium",
+    "bg": "#0b1426",
+    "card": "#15263d",
+    "border": "#29405a",
+    "text": "#f1f9ff",
+    "muted": "#92adc0",
+    "accent": "#099999",
+    "glow": "#087c8c",
+    "series": [
+      "#3f8bc1",
+      "#8a6fd7",
+      "#e7aa5f",
+      "#36aa8a",
+      "#e57d89",
+      "#6f9fbc",
+      "#c5a4e7"
+    ]
+  },
+  "ocean": {
+    "name": "Ocean Intelligence",
+    "desc": "Deep teal · Editorial",
+    "bg": "#08252c",
+    "card": "#103b43",
+    "border": "#28575e",
+    "text": "#f2ffff",
+    "muted": "#9ac3c8",
+    "accent": "#27bfae",
+    "glow": "#17b9a3",
+    "series": [
+      "#76b8d4",
+      "#e4b87d",
+      "#8f9ec7",
+      "#6dbb9c",
+      "#dc929c",
+      "#a2c9bd",
+      "#c6b2df"
+    ]
+  },
+  "arctic": {
+    "name": "Arctic Canvas",
+    "desc": "Light · Minimal",
+    "bg": "#f0f5f9",
+    "card": "#ffffff",
+    "border": "#d5e3e9",
+    "text": "#1b3444",
+    "muted": "#637f8d",
+    "accent": "#099999",
+    "glow": "#a4ddd8",
+    "series": [
+      "#4679aa",
+      "#866ab0",
+      "#be8946",
+      "#548d69",
+      "#bf6876",
+      "#7491a7",
+      "#a49bca"
+    ]
+  },
+  "linen": {
+    "name": "Warm Linen",
+    "desc": "Light · Editorial",
+    "bg": "#f3efe7",
+    "card": "#fffdf8",
+    "border": "#ded4c4",
+    "text": "#39332a",
+    "muted": "#766858",
+    "accent": "#9b7346",
+    "glow": "#d5bb97",
+    "series": [
+      "#527e79",
+      "#a66a61",
+      "#777fa2",
+      "#7f9064",
+      "#b39159",
+      "#85827b",
+      "#a285aa"
+    ]
+  },
+  "graphite": {
+    "name": "Graphite",
+    "desc": "Dark · Monochrome",
+    "bg": "#16191e",
+    "card": "#22272e",
+    "border": "#3a414b",
+    "text": "#f4f5f6",
+    "muted": "#aab1bc",
+    "accent": "#a0adbd",
+    "glow": "#697889",
+    "series": [
+      "#d1b28a",
+      "#77a9a6",
+      "#8b9fcb",
+      "#bb8fa4",
+      "#a4b58c",
+      "#d69a80",
+      "#b6b9bd"
+    ]
+  },
+  "sage": {
+    "name": "Sage Studio",
+    "desc": "Light · Organic",
+    "bg": "#edf1eb",
+    "card": "#fbfdf9",
+    "border": "#d5dfd2",
+    "text": "#293d35",
+    "muted": "#61756a",
+    "accent": "#527d65",
+    "glow": "#b4ccae",
+    "series": [
+      "#698c9e",
+      "#a77e56",
+      "#9180a5",
+      "#ad706f",
+      "#849d53",
+      "#647d77",
+      "#c0a06f"
+    ]
+  },
+  "navy": {
+    "name": "Cobalt Executive",
+    "desc": "Dark · Corporate",
+    "bg": "#101c35",
+    "card": "#1b2c49",
+    "border": "#33476a",
+    "text": "#edf3ff",
+    "muted": "#a1b2d0",
+    "accent": "#7a9cf2",
+    "glow": "#4569bd",
+    "series": [
+      "#68c6b2",
+      "#d2ae72",
+      "#a993df",
+      "#df95a7",
+      "#93b9e2",
+      "#b4c88c",
+      "#b6a8cc"
+    ]
+  },
+  "plum": {
+    "name": "Plum Atelier",
+    "desc": "Dark · Refined",
+    "bg": "#251d2d",
+    "card": "#35283e",
+    "border": "#51405b",
+    "text": "#f6edf8",
+    "muted": "#c1a9c6",
+    "accent": "#bf9ad7",
+    "glow": "#80519c",
+    "series": [
+      "#79bdb4",
+      "#e0b284",
+      "#9baee2",
+      "#d58fa0",
+      "#a7bd90",
+      "#c4b6a6",
+      "#9b9ebc"
+    ]
+  },
+  "sand": {
+    "name": "Desert Sand",
+    "desc": "Light · Warm",
+    "bg": "#f5eee5",
+    "card": "#fffaf3",
+    "border": "#e5d4c0",
+    "text": "#41352c",
+    "muted": "#806e60",
+    "accent": "#b06f4b",
+    "glow": "#dbad8d",
+    "series": [
+      "#5d8c87",
+      "#9b824c",
+      "#7d83a7",
+      "#ae707b",
+      "#839361",
+      "#718b9c",
+      "#a48b9e"
+    ]
+  },
+  "slate": {
+    "name": "Slate Blue",
+    "desc": "Light · Corporate",
+    "bg": "#e9eef5",
+    "card": "#fbfdff",
+    "border": "#cfd9e6",
+    "text": "#26364c",
+    "muted": "#5d7087",
+    "accent": "#52749e",
+    "glow": "#aec3db",
+    "series": [
+      "#369388",
+      "#a77f50",
+      "#8672a8",
+      "#bb6875",
+      "#779259",
+      "#8394ac",
+      "#ad8cba"
+    ]
+  },
+  "forest": {
+    "name": "Forest Reserve",
+    "desc": "Dark · Natural",
+    "bg": "#14251f",
+    "card": "#21382e",
+    "border": "#385346",
+    "text": "#eff6ed",
+    "muted": "#a4bcae",
+    "accent": "#85b397",
+    "glow": "#4d8166",
+    "series": [
+      "#d2b17e",
+      "#83b5c5",
+      "#b8a5d6",
+      "#d2908a",
+      "#b9c98b",
+      "#8d9fba",
+      "#b1b7a4"
+    ]
+  },
+  "rose": {
+    "name": "Dusty Rose",
+    "desc": "Light · Soft",
+    "bg": "#f4edf0",
+    "card": "#fffafd",
+    "border": "#e5d4de",
+    "text": "#493644",
+    "muted": "#806879",
+    "accent": "#a66686",
+    "glow": "#d8acc4",
+    "series": [
+      "#668d8d",
+      "#a98856",
+      "#798bb6",
+      "#a87868",
+      "#829a74",
+      "#a997b4",
+      "#768c9b"
+    ]
+  }
+};
   function build(record) {
     const data=sectors[record.sectorIndex]||sectors[0],out=[];
     const add=(type,x,y,w,h,title='',value='',note='')=>out.push({type,x,y,w,h,title,value,note});
@@ -187,7 +424,7 @@
           if(type==='bar'){values.forEach((v,i)=>{const q=(w-42)/values.length,hh=Math.max(3,v*space);s+=`<rect x="${x+21+i*q}" y="${base-hh}" width="${q*.57}" height="${hh}" rx="5" fill="${p.accent}" opacity="${i%3===0?.7:.94}"/>`;});}
           else{s+=`<polyline fill="none" stroke="${p.accent}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" points="${values.map((v,i)=>`${x+24+i*(w-48)/8},${base-v*space}`).join(' ')}"/>`;}
         }
-        if(type==='donut'){const rr=Math.min(w*.17,h*.25),cx=x+w*.45,cy=y+h*.57;s+=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${p.accent}" stroke-width="${rr*.57}" stroke-dasharray="${rr*3.3} ${rr*6.4}" transform="rotate(-90 ${cx} ${cy})"/><circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="#5c80ae" stroke-width="${rr*.57}" stroke-dasharray="${rr*2.1} ${rr*6.4}" stroke-dashoffset="${-rr*3.4}" transform="rotate(-90 ${cx} ${cy})"/>`;}
+        if(type==='donut'){const rr=Math.min(w*.17,h*.25),cx=x+w*.45,cy=y+h*.57;s+=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${p.accent}" stroke-width="${rr*.57}" stroke-dasharray="${rr*3.3} ${rr*6.4}" transform="rotate(-90 ${cx} ${cy})"/><circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${p.series[0]}" stroke-width="${rr*.57}" stroke-dasharray="${rr*2.1} ${rr*6.4}" stroke-dashoffset="${-rr*3.4}" transform="rotate(-90 ${cx} ${cy})"/>`;}
         if(type==='table')for(let j=0;j<Math.min(10,Math.floor((h-55)/30));j++)s+=`<rect x="${x+18}" y="${y+56+j*30}" width="${w-36}" height="9" rx="4" fill="${p.muted}" opacity="${.25+j*.05}"/>`;
         if(type==='slicer')for(let j=0;j<3;j++)s+=`<rect x="${x+17+j*Math.min(100,(w-34)/3)}" y="${y+Math.min(h-27,55)}" width="${Math.min(85,(w-42)/3)}" height="18" rx="7" fill="${j===0?p.accent:p.border}"/>`;
       }else if(type==='title')s+=`<rect x="${x}" y="${y+11}" width="7" height="${h-19}" rx="3" fill="${p.accent}"/><text x="${x+20}" y="${y+43}" font-family="sans-serif" font-weight="800" font-size="38" fill="${p.text}">${safe(n.title.slice(0,25))}</text>`;

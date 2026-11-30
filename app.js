@@ -4,11 +4,7 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const STORE = 'xacademy-powerbi-layout-studio-v1';
   const ELEMENT_TYPES = ['kpi','bar','line','donut','table','slicer','title','label','divider','nav'];
-  const THEMES = {
-    midnight: {name:'Midnight Teal',desc:'Executive · Premium',bg:'#0b1426',card:'#15263d',border:'#29405a',text:'#f1f9ff',muted:'#92adc0',accent:'#099999',glow:'#087c8c'},
-    ocean: {name:'Ocean Intelligence',desc:'Deep teal · Editorial',bg:'#08252c',card:'#103b43',border:'#28575e',text:'#f2ffff',muted:'#9ac3c8',accent:'#27bfae',glow:'#17b9a3'},
-    arctic: {name:'Arctic Canvas',desc:'Light · Minimal',bg:'#f0f5f9',card:'#ffffff',border:'#d5e3e9',text:'#1b3444',muted:'#637f8d',accent:'#099999',glow:'#a4ddd8'}
-  };
+  const THEMES = window.LayoutStudioLibrary.palettes;
   const TITLES = {kpi:'KPI Card',bar:'Column Chart',line:'Trend Line',donut:'Donut Chart',table:'Data Table',slicer:'Filter Slicer',title:'Page Title',label:'Text Label',divider:'Accent Divider',nav:'Page Navigation'};
   const ICONS = {
     kpi:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15l4-5 3 3 3-4"/>',
@@ -79,13 +75,14 @@
   function redo(){if(!future.length)return;past.push(clone(state));state=future.pop();selected=state.items.some(i=>i.id===selected)?selected:null;refresh(true);persist();}
   function activeTheme(){const preset=THEMES[state.theme];return {...preset,...state.colors,text:preset.text,muted:preset.muted,border:preset.border,glowColor:preset.glow};}
   function cardStyles(t){return `--stage-card:${t.card};--stage-border:${t.border};--stage-text:${t.text};--stage-subtext:${t.muted};--stage-accent:${t.accent};--card-radius:${state.radius}px`;}
-  function chartSvg(type,accent){
+  function chartSvg(type,t){
+    const accent=t.accent;
     if(type==='bar'){
       const heights=[32,51,42,61,57,78,68,91,72,84,94,80];
-      return `<svg viewBox="0 0 440 190" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bars" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${accent}" stop-opacity=".96"/><stop offset="1" stop-color="${accent}" stop-opacity=".33"/></linearGradient></defs>${[0,1,2,3].map(j=>`<path d="M0 ${j*45+18}H440" stroke="currentColor" opacity=".09"/>`).join('')}${heights.map((h,j)=>`<rect x="${10+j*36}" y="${173-h*1.48}" width="22" height="${h*1.48}" rx="5" fill="${j===9?'#56ddd1':'url(#bars)'}" opacity="${j%3===0?.74:1}"/>`).join('')}</svg>`;
+      return `<svg viewBox="0 0 440 190" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bars" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${accent}" stop-opacity=".96"/><stop offset="1" stop-color="${accent}" stop-opacity=".33"/></linearGradient></defs>${[0,1,2,3].map(j=>`<path d="M0 ${j*45+18}H440" stroke="currentColor" opacity=".09"/>`).join('')}${heights.map((h,j)=>`<rect x="${10+j*36}" y="${173-h*1.48}" width="22" height="${h*1.48}" rx="5" fill="${j===9?t.series[0]:'url(#bars)'}" opacity="${j%3===0?.74:1}"/>`).join('')}</svg>`;
     }
     if(type==='line')return `<svg viewBox="0 0 440 190" preserveAspectRatio="none"><defs><linearGradient id="linefill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${accent}" stop-opacity=".29"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></linearGradient></defs><path d="M2 145 L40 123 L82 134 L118 92 L160 108 L201 65 L249 87 L288 43 L329 58 L374 25 L437 18 L437 182 L2 182 Z" fill="url(#linefill)"/><path d="M2 145 L40 123 L82 134 L118 92 L160 108 L201 65 L249 87 L288 43 L329 58 L374 25 L437 18" fill="none" stroke="${accent}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>${[0,1,2,3].map(j=>`<path d="M0 ${j*45+18}H440" stroke="currentColor" opacity=".08"/>`).join('')}</svg>`;
-    if(type==='donut')return `<svg viewBox="0 0 280 180" preserveAspectRatio="xMidYMid meet"><circle cx="116" cy="88" r="62" stroke="${accent}" stroke-width="30" fill="none" stroke-dasharray="208 390" transform="rotate(-90 116 88)"/><circle cx="116" cy="88" r="62" stroke="#426b96" stroke-width="30" fill="none" stroke-dasharray="112 390" stroke-dashoffset="-213" transform="rotate(-90 116 88)"/><circle cx="116" cy="88" r="62" stroke="#7855c2" stroke-width="30" fill="none" stroke-dasharray="58 390" stroke-dashoffset="-329" transform="rotate(-90 116 88)"/><text x="116" y="83" fill="currentColor" font-family="sans-serif" font-weight="800" font-size="28" text-anchor="middle">62%</text><text x="116" y="104" fill="currentColor" opacity=".6" font-family="sans-serif" font-size="10" text-anchor="middle">TOP SEGMENT</text><circle cx="220" cy="68" r="5" fill="${accent}"/><circle cx="220" cy="94" r="5" fill="#426b96"/><circle cx="220" cy="120" r="5" fill="#7855c2"/></svg>`;
+    if(type==='donut')return `<svg viewBox="0 0 280 180" preserveAspectRatio="xMidYMid meet"><circle cx="116" cy="88" r="62" stroke="${accent}" stroke-width="30" fill="none" stroke-dasharray="208 390" transform="rotate(-90 116 88)"/><circle cx="116" cy="88" r="62" stroke="${t.series[0]}" stroke-width="30" fill="none" stroke-dasharray="112 390" stroke-dashoffset="-213" transform="rotate(-90 116 88)"/><circle cx="116" cy="88" r="62" stroke="${t.series[1]}" stroke-width="30" fill="none" stroke-dasharray="58 390" stroke-dashoffset="-329" transform="rotate(-90 116 88)"/><text x="116" y="83" fill="currentColor" font-family="sans-serif" font-weight="800" font-size="28" text-anchor="middle">62%</text><text x="116" y="104" fill="currentColor" opacity=".6" font-family="sans-serif" font-size="10" text-anchor="middle">TOP SEGMENT</text><circle cx="220" cy="68" r="5" fill="${accent}"/><circle cx="220" cy="94" r="5" fill="${t.series[0]}"/><circle cx="220" cy="120" r="5" fill="${t.series[1]}"/></svg>`;
     return '';
   }
   function elementMarkup(i,t){
@@ -95,7 +92,7 @@
     if(i.type==='nav')return `<div class="nav-pills${i.h>i.w?' vertical':''}"><span class="nav-pill active">Overview</span><span class="nav-pill">Analysis</span><span class="nav-pill">Details</span></div>`;
     const top=`<div class="visual-top"><span class="visual-title">${esc(i.title)}</span><span class="visual-menu">···</span></div>`;
     if(i.type==='kpi')return `<div class="visual-card">${top}<div class="kpi-value">${esc(i.value||'$4.82M')}</div><div class="kpi-footer"><span class="kpi-change">↗ ${esc(i.note||'+12.8%')}</span><span>vs previous period</span></div></div>`;
-    if(['bar','line','donut'].includes(i.type))return `<div class="visual-card">${top}<div class="chart-mock">${chartSvg(i.type,t.accent)}</div></div>`;
+    if(['bar','line','donut'].includes(i.type))return `<div class="visual-card">${top}<div class="chart-mock">${chartSvg(i.type,t)}</div></div>`;
     if(i.type==='table')return `<div class="visual-card">${top}<table class="table-mock"><tr><th>Category</th><th>Revenue</th><th>Growth</th></tr><tr><td>North</td><td>$1.52M</td><td>+15%</td></tr><tr><td>Central</td><td>$1.26M</td><td>+8%</td></tr><tr><td>South</td><td>$945K</td><td>+12%</td></tr></table></div>`;
     if(i.type==='slicer')return `<div class="visual-card">${top}<div class="slicer-pills"><span class="slicer-pill active">All</span><span class="slicer-pill">North</span><span class="slicer-pill">South</span></div></div>`;
     return '';
@@ -117,7 +114,7 @@
     $('#canvasSizeTag').textContent=`${state.width} × ${state.height}`;
   }
   function renderTemplates(){
-    $('#templateGrid').innerHTML=Object.entries(THEMES).map(([key,t])=>`<button type="button" class="template-card${state.theme===key?' active':''}" data-template="${key}" title="Apply ${esc(t.name)} layout"><div class="template-mini" style="color:${t.accent};background:${t.bg};border:1px solid ${t.border}"><div class="mock-head"></div><div class="mock-row"><i></i><i></i><i></i></div><div class="mock-graph"></div></div><span class="template-title">${key==='midnight'?'Midnight':key==='ocean'?'Ocean':'Arctic'}</span></button>`).join('');
+    $('#templateGrid').innerHTML=Object.entries(THEMES).map(([key,t])=>`<button type="button" class="template-card${state.theme===key?' active':''}" data-template="${key}" title="Apply ${esc(t.name)} theme"><div class="template-mini" style="color:${t.accent};background:${t.bg};border:1px solid ${t.border}"><div class="mock-head"></div><div class="mock-row"><i></i><i></i><i></i></div><div class="mock-graph"></div></div><span class="template-title">${esc(t.name)}</span></button>`).join('');
     $('#themeOptions').innerHTML=Object.entries(THEMES).map(([key,t])=>`<button type="button" class="theme-option${state.theme===key?' active':''}" data-theme="${key}"><span class="theme-swatches"><i style="background:${t.bg}"></i><i style="background:${t.card}"></i><i style="background:${t.accent}"></i></span><span class="theme-meta"><strong>${esc(t.name)}</strong><small>${esc(t.desc)}</small></span><span class="theme-check">${state.theme===key?'✓':''}</span></button>`).join('');
   }
   function renderVisuals(){$('#visualGrid').innerHTML=ELEMENT_TYPES.map(type=>`<button class="visual-add" type="button" data-add="${type}" title="Add ${TITLES[type]}">${icon(type)}<span>${esc(TITLES[type])}</span></button>`).join('');}
@@ -299,7 +296,7 @@
   function downloadJson(name,value){download(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),name);notify('Editable file downloaded');}
   function reportTheme(){
     const t=activeTheme();
-    return {name:`X Academy - ${t.name}`,dataColors:[t.accent,'#3f8bc1','#8a6fd7','#e7aa5f','#36aa8a','#e57d89','#6f9fbc','#c5a4e7'],
+    return {name:`X Academy - ${t.name}`,dataColors:[t.accent,...t.series],
       background:t.bg,foreground:t.text,tableAccent:t.accent,good:'#22b991',neutral:'#e0aa60',bad:'#e5717d',
       textClasses:{title:{fontFace:'Segoe UI',color:t.text},header:{fontFace:'Segoe UI',color:t.text},label:{fontFace:'Segoe UI',color:t.muted},callout:{fontFace:'Segoe UI',color:t.text}}};
   }
@@ -348,7 +345,7 @@
           for(let j=0;j<4;j++){const gy=top+(bottom-top)*j/3;ctx.beginPath();ctx.moveTo(left,gy);ctx.lineTo(right,gy);ctx.stroke();}
           if(i.type==='bar'){
             const values=[.33,.54,.49,.7,.63,.77,.66,.93,.78,.85,.92,.75],available=right-left,gap=available/values.length;
-            values.forEach((v,j)=>{const height=v*(bottom-top);const g=ctx.createLinearGradient(0,bottom-height,0,bottom);g.addColorStop(0,j===9?'#53e1d3':t.accent);g.addColorStop(1,rgba(t.accent,.37));canvasColorFill(ctx,g,left+j*gap+gap*.18,bottom-height,gap*.62,height,4*scale);});
+            values.forEach((v,j)=>{const height=v*(bottom-top);const g=ctx.createLinearGradient(0,bottom-height,0,bottom);g.addColorStop(0,j===9?t.series[0]:t.accent);g.addColorStop(1,rgba(t.accent,.37));canvasColorFill(ctx,g,left+j*gap+gap*.18,bottom-height,gap*.62,height,4*scale);});
           }else{
             const values=[.29,.48,.4,.64,.57,.79,.69,.84,.73,.91,.89,1],span=bottom-top;
             ctx.beginPath();values.forEach((v,j)=>{const px=left+(right-left)*j/(values.length-1),py=bottom-v*span*.83;j?ctx.lineTo(px,py):ctx.moveTo(px,py);});
@@ -357,7 +354,7 @@
         }
         if(i.type==='donut'){
           const cx=x+ew*.46,cy=y+eh*.57,rr=Math.max(10,Math.min(ew*.27,eh*.27)),lw=rr*.42;
-          const parts=[[.56,t.accent],[.30,'#497dae'],[.14,'#8b71c7']];let start=-Math.PI/2;
+          const parts=[[.56,t.accent],[.30,t.series[0]],[.14,t.series[1]]];let start=-Math.PI/2;
           parts.forEach(([f,color])=>{ctx.beginPath();ctx.arc(cx,cy,rr,start,start+Math.PI*2*f-.035);ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.stroke();start+=Math.PI*2*f;});
           canvasText(ctx,'62%',cx-27*scale,cy-14*scale,26*scale,t.text,'800',65*scale);
         }
@@ -548,6 +545,7 @@
     $('#quickCategory').value=quick.category;
     $('#gallerySector').innerHTML='<option value="default">Template default</option>'+library.categories.map(c=>`<option value="${esc(c.id)}">${esc(c.id)}</option>`).join('');
     $('#gallerySector').addEventListener('change',e=>{view.sector=e.target.value;renderGallery();});
+    $('#galleryTheme').innerHTML='<option value="default">Template default</option>'+Object.entries(THEMES).map(([key,t])=>`<option value="${esc(key)}">${esc(t.name)}</option>`).join('');
     $('#galleryTheme').addEventListener('change',e=>{view.theme=e.target.value;renderGallery();});
     $('#galleryOpenBtn').addEventListener('click',()=>openGallery('templates'));
     $('#sidebarGalleryBtn').addEventListener('click',()=>openGallery('templates'));

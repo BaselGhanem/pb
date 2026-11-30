@@ -26,6 +26,9 @@
   }
   const signatures=new Set();
   assert.equal(lib.layoutCategories.length,8);
+  assert.equal(Object.keys(lib.palettes).length,12);
+  assert.equal(new Set(Object.values(lib.palettes).map(p=>p.bg+'|'+p.card+'|'+p.accent)).size,12);
+  for(const [id,p] of Object.entries(lib.palettes)){assert.equal(p.series.length,7,id+' series count');assert.ok([p.bg,p.card,p.border,p.text,p.muted,p.accent,p.glow,...p.series].every(v=>/^#[0-9a-f]{6}$/i.test(v)),id+' invalid palette');}
   assert.equal(lib.catalog.filter(x=>x.mobile||x.category==='Mobile').length,0);
   assert.ok(lib.catalog.some(x=>x.id==='retail-executive-overview'));
   for(const entry of lib.catalog){
@@ -36,6 +39,7 @@
     assert.ok(!signatures.has(sig),entry.id+' repeats another composition (ignoring colors, content and visual type)');signatures.add(sig);
     for(const sector of lib.categories){const variant=lib.resolveRecord(entry,sector.id,'arctic');const variantItems=lib.createLayout(variant,w,h);assert.equal(variantItems.map(i=>[i.type,i.x,i.y,i.w,i.h].join(':')).join('|'),items.map(i=>[i.type,i.x,i.y,i.w,i.h].join(':')).join('|'),entry.id+' sector changed geometry');}
     assert.ok(lib.thumbnail(entry).includes('<svg'),entry.id+' missing thumbnail');
+    for(const [theme,p] of Object.entries(lib.palettes)){const themed=lib.resolveRecord(entry,'default',theme);assert.equal(themed.theme,theme);assert.ok(lib.thumbnail(themed).includes(p.bg));}
     check(lib.createLayout(entry,1920,1080),1920,1080,entry.id+' FHD');
   }
   assert.equal(signatures.size,50,'Exactly 50 distinct geometries required');
