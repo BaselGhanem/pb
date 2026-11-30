@@ -6,11 +6,11 @@ A premium, no-login, browser-based Power BI layout editor.
 https://baselghanem.github.io/pb/
 
 ## Start in three clicks
-1. Click Browse 120 layouts.
+1. Click Browse 121 layouts.
 2. Filter/search by Executive, Sales, Finance, HR, Operations, Marketing, Healthcare, Retail, Customers, or Projects.
 3. Choose a preview to apply it directly to your editable canvas.
 
-The library contains **120 presets** composed from **12 genuinely different dashboard structures** across **10 business categories**, with matching preview thumbnails, search, categories, locally saved favorites and Surprise me.
+The library contains **121 presets** composed from **12 genuinely different dashboard structures** across **10 business categories**, with matching preview thumbnails, search, categories, locally saved favorites and Surprise me.
 
 The 12 structures: Classic Overview, Sidebar Command, KPI Scorecard, Hero Spotlight, Analytics Deep Dive, Insight Matrix, Performance Ribbon, Three-Column Studio, Comparison Board, Signal Monitor, Control Room and Editorial Focus.
 
@@ -25,7 +25,7 @@ Use the PNG as a Power BI page background, import the report theme, then place a
 ## Implementation
 - index.html: Editor and gallery interfaces
 - styles.css and gallery.css: premium responsive styling
-- layouts.js: 120 layout catalog and composition/preview engine
+- layouts.js: 121 layout catalog and composition/preview engine
 - app.js: interactive editor, storage, exports
 - tests/layouts.test.js: geometry/overlap/quantity testing
 - GitHub Actions: Pages deployment and validation

@@ -7,8 +7,8 @@
   assert.ok(lib);
   assert.equal(lib.categories.length,10);
   assert.equal(lib.forms.length,12);
-  assert.equal(lib.catalog.length,120);
-  assert.equal(new Set(lib.catalog.map(x=>x.id)).size,120);
+  assert.equal(lib.catalog.length,121);
+  assert.equal(new Set(lib.catalog.map(x=>x.id)).size,121);
   let checks=0;
   function check(items,w,h,description){
     assert.ok(items.length>0,description+' is empty');
@@ -48,5 +48,5 @@
   for(const id of ['layoutBackdrop','galleryGrid','galleryCategories','gallerySearch','quickGenerateBtn','galleryOpenBtn','sidebarGalleryBtn']){
     assert.ok(index.includes('id="'+id+'"'),id+' missing from UI');
   }
-  console.log('PASS: 120 layouts, 12 compositions, 10 categories, '+checks+' layout/overlap checks, quick-builder combinations and UI assets');
+  console.log('PASS: 121 layouts, 12 compositions, 10 categories, '+checks+' layout/overlap checks, quick-builder combinations and UI assets');
 })();

@@ -540,7 +540,7 @@
     selected=null;refresh(true);closeGallery();notify('Your custom layout is ready — fine-tune anything');
   }
   function initGallery(){
-    if(!library ||library.catalog.length!==120){console.error('Layout library is unavailable');return;}
+    if(!library ||!library.catalog.length){console.error('Layout library is unavailable');return;}
     $('#quickCategory').innerHTML=library.categories.map(c=>`<option value="${esc(c.id)}">${esc(c.id)}</option>`).join('');
     $('#quickCategory').value=quick.category;
     $('#galleryOpenBtn').addEventListener('click',()=>openGallery('templates'));

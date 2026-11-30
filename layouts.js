@@ -27,6 +27,7 @@
     ['minimal','Editorial Focus','Simple','Minimal framing, maximum focus']
   ];
   const catalog=sectors.flatMap((sector,si)=>forms.map((f,fi)=>({id:`${sector.id.toLowerCase()}-${f[0]}`,name:`${sector.id} · ${f[1]}`,shortName:f[1],description:f[3],category:sector.id,sectorIndex:si,form:f[0],density:f[2],theme:['midnight','ocean','arctic'][(si+fi)%3],featured:fi===0||fi===3})));
+  catalog.unshift({id:'retail-executive-overview',name:'Retail · Executive Overview',shortName:'Retail Executive Overview',description:'Six KPIs, left filters, five analytical panels',category:'Retail',sectorIndex:7,form:'retail-executive',density:'Detailed',theme:'arctic',featured:true});
   const palettes={
     midnight:{bg:'#0b1426',card:'#15263d',border:'#29405a',accent:'#099999',text:'#effaff',muted:'#8faabd'},
     ocean:{bg:'#08252c',card:'#103b43',border:'#28575e',accent:'#27bfae',text:'#f2ffff',muted:'#94c3c8'},
@@ -40,6 +41,24 @@
     const chart=(type,n,x,y,w,h)=>add(type,x,y,w,h,data.charts[n%4]);
     const footer=(x=44,w=1190)=>{add('divider',x,679,w,4);add('label',x,688,Math.min(700,w),18,'X ACADEMY  /  BUSINESS INTELLIGENCE');};
     switch(record.form){
+      case 'retail-executive': {
+        add('label',18,10,690,22,'RETAIL / EXECUTIVE OVERVIEW');
+        add('title',18,34,720,48,'Retail Intelligence');
+        add('label',23,83,720,23,'Sales, margin and stock at a glance');
+        add('nav',1000,38,260,38,'Report controls');
+        add('label',18,119,164,27,'Refine the view');
+        add('slicer',18,151,164,105,'Year');
+        add('slicer',18,268,164,150,'Region');
+        add('slicer',18,430,164,230,'Category');
+        const metrics=[['Revenue','$4.2M'],['Revenue YoY %','19.5%'],['Gross Margin %','33.6%'],['Orders','32.7K'],['Average Order Value','$127.98'],['Online Share %','29.0%']];
+        metrics.forEach(([title,value],i)=>add('kpi',202+i*177,119,165,130,title,value,''));
+        add('line',202,266,666,216,'Revenue performance');
+        add('donut',884,266,368,216,'Revenue by Category');
+        add('bar',202,500,340,194,'Revenue by Region');
+        add('bar',558,500,340,194,'Revenue by Channel');
+        add('bar',914,500,338,194,'Stock Cover Weeks');
+        break;
+      }
       case 'overview':
         header();add('nav',845,46,388,46);
         for(let i=0;i<3;i++)kpi(i,44+i*407,146,378,131);
