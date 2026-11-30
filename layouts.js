@@ -26,8 +26,21 @@
     ['control','Control Room','Detailed','A side rail with strong visual panels'],
     ['minimal','Editorial Focus','Simple','Minimal framing, maximum focus']
   ];
-  const catalog=sectors.flatMap((sector,si)=>forms.map((f,fi)=>({id:`${sector.id.toLowerCase()}-${f[0]}`,name:`${sector.id} · ${f[1]}`,shortName:f[1],description:f[3],category:sector.id,sectorIndex:si,form:f[0],density:f[2],theme:['midnight','ocean','arctic'][(si+fi)%3],featured:fi===0||fi===3})));
-  catalog.unshift({id:'retail-executive-overview',name:'Retail · Executive Overview',shortName:'Retail Executive Overview',description:'Six KPIs, left filters, five analytical panels',category:'Retail',sectorIndex:7,form:'retail-executive',density:'Detailed',theme:'arctic',featured:true});
+  const layoutCategories=["Executive","Analytical","Operational","KPI Scorecards","Comparison","Table-Centric","Financial","Modern & Creative","Mobile"];
+  const legacyForms=[["overview","Executive",0,"arctic"],["navigation","Operational",4,"midnight"],["scorecard","KPI Scorecards",0,"arctic"],["spotlight","Executive",0,"midnight"],["analytics","Analytical",1,"arctic"],["matrix","Analytical",1,"ocean"],["ribbon","KPI Scorecards",1,"ocean"],["threecol","Table-Centric",8,"arctic"],["compare","Comparison",1,"midnight"],["pulse","KPI Scorecards",4,"arctic"],["control","Operational",4,"ocean"],["minimal","Modern & Creative",0,"arctic"]];
+  const compositions=[["executive-brief","Executive Brief","Executive",0,"arctic","Two headline metrics, trend, mix and scorecard","k 0 0 6 3;k 6 0 6 3;l 0 3 8 5;d 8 3 4 5;t 0 8 12 4"],["strategy-cascade","Strategy Cascade","Executive",0,"midnight","Lead KPI with cascading strategic indicators","k 0 0 5 6;k 5 0 7 3;k 5 3 7 3;b 0 6 4 6;l 4 6 8 6"],["board-pulse","Board Pulse","Executive",0,"ocean","Four metrics, a central trend and supporting evidence","k 0 0 3 3;k 3 0 3 3;k 6 0 3 3;k 9 0 3 3;l 0 3 12 4;b 0 7 5 5;t 5 7 7 5"],["trend-lab","Trend Lab","Analytical",1,"arctic","Wide time-series with three diagnostic panels","l 0 0 12 7;b 0 7 4 5;l 4 7 4 5;d 8 7 4 5"],["driver-tree","Driver Analysis","Analytical",1,"midnight","Large driver chart with a ranked breakdown","k 0 0 4 3;k 4 0 4 3;k 8 0 4 3;b 0 3 7 9;t 7 3 5 5;d 7 8 5 4"],["detail-lens","Detail Lens","Analytical",8,"arctic","Filters, overview and a detailed evidence table","s 0 0 3 3;s 0 3 3 3;s 0 6 3 6;l 3 0 9 5;b 3 5 4 7;t 7 5 5 7"],["small-multiples","Small Multiples","Analytical",1,"ocean","Six evenly sized analytical panels","l 0 0 4 6;l 4 0 4 6;l 8 0 4 6;b 0 6 4 6;b 4 6 4 6;b 8 6 4 6"],["distribution-lab","Distribution Lab","Analytical",8,"arctic","Large distribution plus two segment views","d 0 0 6 8;b 6 0 6 4;b 6 4 6 4;t 0 8 12 4"],["drilldown-workbench","Drilldown Workbench","Analytical",1,"midnight","Summary trend with layered breakdowns and detail","l 0 0 7 5;k 7 0 5 3;k 7 3 5 2;b 0 5 5 7;t 5 5 7 7"],["shift-monitor","Shift Monitor","Operational",4,"ocean","Status metrics on the left, queue and throughput on the right","k 0 0 3 3;k 0 3 3 3;k 0 6 3 3;k 0 9 3 3;t 3 0 9 7;l 3 7 9 5"],["service-queue","Service Queue","Operational",6,"arctic","Dominant work queue with service metrics","k 0 0 6 3;k 6 0 6 3;t 0 3 8 9;b 8 3 4 5;d 8 8 4 4"],["capacity-planner","Capacity Planner","Operational",4,"midnight","Capacity and utilization with a planning table","b 0 0 8 6;k 8 0 4 3;k 8 3 4 3;t 0 6 12 6"],["incident-board","Incident Board","Operational",4,"ocean","Incident queue, severity and trend with right-hand filters","t 0 0 8 8;s 8 0 4 2;k 8 2 4 3;d 8 5 4 7;l 0 8 8 4"],["metric-wall","Metric Wall","KPI Scorecards",0,"midnight","Twelve equal KPI cards for a dense scorecard","k 0 0 3 4;k 3 0 3 4;k 6 0 3 4;k 9 0 3 4;k 0 4 3 4;k 3 4 3 4;k 6 4 3 4;k 9 4 3 4;k 0 8 3 4;k 3 8 3 4;k 6 8 3 4;k 9 8 3 4"],["north-star","North Star Metrics","KPI Scorecards",0,"arctic","Central headline KPI with supporting metric columns","k 0 0 3 4;k 0 4 3 4;k 3 0 6 8;k 9 0 3 4;k 9 4 3 4;l 0 8 12 4"],["period-duel","Period Duel","Comparison",1,"arctic","Two equivalent columns with independent period filters","s 0 0 6 2;s 6 0 6 2;k 0 2 6 3;k 6 2 6 3;l 0 5 6 7;l 6 5 6 7"],["segment-faceoff","Segment Faceoff","Comparison",8,"midnight","Three segment columns with matched KPI and chart","k 0 0 4 3;k 4 0 4 3;k 8 0 4 3;b 0 3 4 9;b 4 3 4 9;b 8 3 4 9"],["actual-vs-target","Actual vs Target","Comparison",1,"ocean","Target and actual metrics with variance and detail","k 0 0 4 3;k 4 0 4 3;k 8 0 4 3;b 0 3 12 5;t 0 8 12 4"],["benchmark-panel","Benchmark Panel","Comparison",4,"arctic","Two tall benchmark charts flanking a scorecard","b 0 0 4 12;k 4 0 4 3;k 4 3 4 3;t 4 6 4 6;b 8 0 4 12"],["transaction-ledger","Transaction Ledger","Table-Centric",2,"arctic","Full-width detailed ledger with compact filters","s 0 0 4 2;s 4 0 4 2;s 8 0 4 2;t 0 2 12 10"],["account-explorer","Account Explorer","Table-Centric",8,"midnight","Wide account list with right-side insights","t 0 0 8 12;k 8 0 4 4;l 8 4 4 4;d 8 8 4 4"],["master-detail","Master & Detail","Table-Centric",9,"ocean","Two linked tables with a focused detail panel","t 0 0 5 8;t 5 0 7 8;k 0 8 4 4;b 4 8 8 4"],["ranking-desk","Ranking Desk","Table-Centric",1,"arctic","Leaderboard and ranked chart beneath metric strip","k 0 0 3 3;k 3 0 3 3;k 6 0 3 3;k 9 0 3 3;t 0 3 7 9;b 7 3 5 9"],["profit-bridge","Profit Bridge","Financial",2,"arctic","Profit KPIs and a bridge-sized financial analysis panel","k 0 0 4 3;k 4 0 4 3;k 8 0 4 3;b 0 3 8 6;t 8 3 4 9;l 0 9 8 3"],["cashflow-desk","Cash Flow Desk","Financial",2,"midnight","Cash trend, liquidity metrics and cash movement detail","l 0 0 12 5;k 0 5 3 3;k 3 5 3 3;t 6 5 6 7;b 0 8 6 4"],["budget-control","Budget Control","Financial",2,"ocean","Budget filters, utilization and variance detail","s 0 0 3 2;k 0 2 3 5;k 0 7 3 5;b 3 0 9 6;t 3 6 9 6"],["balance-sheet","Balance Sheet","Financial",2,"arctic","Balanced financial statement columns and summary","t 0 0 6 9;t 6 0 6 9;k 0 9 6 3;k 6 9 6 3"],["expense-anatomy","Expense Anatomy","Financial",2,"midnight","Expense breakdown and supporting category detail","d 0 0 5 7;b 5 0 7 7;k 0 7 5 5;t 5 7 7 5"],["asymmetric-bento","Asymmetric Bento","Modern & Creative",5,"arctic","Editorial bento grid with varied panel sizes","k 0 0 4 5;l 4 0 8 5;d 0 5 4 7;k 4 5 4 3;b 8 5 4 7;t 4 8 4 4"],["cinematic-strip","Cinematic Strip","Modern & Creative",5,"midnight","Panoramic trend framed by a vertical metric stack","l 0 0 9 8;k 9 0 3 4;k 9 4 3 4;d 0 8 4 4;b 4 8 8 4"],["editorial-columns","Editorial Columns","Modern & Creative",0,"arctic","Hero chart with an editorial side column","b 0 0 7 12;k 7 0 5 4;d 7 4 5 4;l 7 8 5 4"],["gallery-grid","Gallery Grid","Modern & Creative",5,"ocean","Large lead panel and two stacked smaller columns","d 0 0 6 12;l 6 0 3 6;b 9 0 3 6;k 6 6 6 3;t 6 9 6 3"],["mobile-executive","Mobile Executive","Mobile",0,"arctic","Portrait: four metrics and two stacked charts","k 0 0 3 2;k 3 0 3 2;k 0 2 3 2;k 3 2 3 2;l 0 4 6 4;b 0 8 6 4"],["mobile-story","Mobile Story","Mobile",1,"midnight","Portrait: hero metric and full-width narrative panels","k 0 0 6 3;l 0 3 6 5;d 0 8 6 4"],["mobile-operations","Mobile Operations","Mobile",4,"ocean","Portrait: queue, status and throughput","k 0 0 3 2;k 3 0 3 2;t 0 2 6 7;b 0 9 6 3"],["mobile-scorecard","Mobile Scorecard","Mobile",0,"arctic","Portrait: eight metrics and a compact trend","k 0 0 3 2;k 3 0 3 2;k 0 2 3 2;k 3 2 3 2;k 0 4 3 2;k 3 4 3 2;k 0 6 3 2;k 3 6 3 2;l 0 8 6 4"],["mobile-explorer","Mobile Explorer","Mobile",8,"midnight","Portrait: filter, breakdown and detailed list","s 0 0 6 1;d 0 1 6 4;b 0 5 6 3;t 0 8 6 4"]];
+  const catalog=legacyForms.map(([form,category,sectorIndex,theme])=>{
+    const f=forms.find(x=>x[0]===form);
+    return {id:form,name:f[1],shortName:f[1],description:f[3],category,sectorIndex,form,density:f[2],theme,featured:form==='overview'||form==='analytics'};
+  });
+  catalog.unshift({id:'retail-executive-overview',name:'Retail Executive Overview',shortName:'Retail Executive Overview',description:'Six KPIs, left filters, five analytical panels',category:'Executive',sectorIndex:7,form:'retail-executive',density:'Detailed',theme:'arctic',featured:true});
+  for(const [id,name,category,sectorIndex,theme,description,raw] of compositions){
+    const mobile=category==='Mobile';
+    const cells=raw.split(';').map(cell=>{const [type,...bounds]=cell.split(' ');return [type,...bounds.map(Number)];});
+    catalog.push({id,name,shortName:name,description,category,sectorIndex,form:id,density:cells.length>7?'Detailed':cells.length<5?'Simple':'Balanced',theme,mobile,cells,featured:['asymmetric-bento','trend-lab','mobile-executive'].includes(id)});
+  }
+  const resolveRecord=(record,sector,theme)=>({...record,sectorIndex:sectors.find(s=>s.id===sector)?.index??record.sectorIndex,theme:['midnight','ocean','arctic'].includes(theme)?theme:record.theme});
+  const migrateId=id=>catalog.some(r=>r.id===id)?id:legacyForms.find(([form])=>sectors.some(s=>id===s.id.toLowerCase()+'-'+form))?.[0]||id;
   const palettes={
     midnight:{bg:'#0b1426',card:'#15263d',border:'#29405a',accent:'#099999',text:'#effaff',muted:'#8faabd'},
     ocean:{bg:'#08252c',card:'#103b43',border:'#28575e',accent:'#27bfae',text:'#f2ffff',muted:'#94c3c8'},
@@ -40,23 +53,42 @@
     const kpi=(n,x,y,w,h)=>{const [title,value]=data.kpis[n%6];add('kpi',x,y,w,h,title,value,['+12.8%','+8.4%','+3.2%','+5.6%','+11.7%','+2.5%'][n%6]);};
     const chart=(type,n,x,y,w,h)=>add(type,x,y,w,h,data.charts[n%4]);
     const footer=(x=44,w=1190)=>{add('divider',x,679,w,4);add('label',x,688,Math.min(700,w),18,'X ACADEMY  /  BUSINESS INTELLIGENCE');};
+    if(record.cells){
+      const mobile=record.mobile, W=mobile?720:1280,H=mobile?1280:720,columns=mobile?6:12;
+      const margin=mobile?24:32,gap=mobile?14:12,top=mobile?128:116,bottom=mobile?1248:688;
+      const dx=(W-2*margin+gap)/columns,dy=(bottom-top+gap)/12;
+      add('title',margin,20,W-2*margin,55,data.subject);
+      add('label',margin+5,82,W-2*margin-5,23,data.tagline+' / '+record.name.toUpperCase());
+      const types={k:'kpi',l:'line',b:'bar',d:'donut',t:'table',s:'slicer'};
+      let ki=0,ci=0,si=0;
+      for(const [code,col,row,span,rows] of record.cells){
+        const x=Math.round(margin+col*dx),y=Math.round(top+row*dy);
+        const w=Math.round(margin+(col+span)*dx-gap)-x,h=Math.round(top+(row+rows)*dy-gap)-y;
+        if(code==='k'){
+          const metric=data.kpis[ki%6],extra=['Prior Period','Target','Variance','YTD Progress','Forecast','Remaining'][ki-6];
+          add('kpi',x,y,w,h,ki<6?metric[0]:extra,ki<6?metric[1]:['$3.54M','$5M','+8.2%','76%','$5.4M','24%'][ki-6],ki<6?'+12.8%':'Illustrative');ki++;
+        }else if(code==='s')add('slicer',x,y,w,h,['Period','Region','Category','Segment'][si++%4]);
+        else {const name=data.charts[ci%4]+(ci>=4?' / '+(ci+1):'');add(types[code],x,y,w,h,name);ci++;}
+      }
+      return out;
+    }
     switch(record.form){
       case 'retail-executive': {
-        add('label',18,10,690,22,'RETAIL / EXECUTIVE OVERVIEW');
-        add('title',18,34,720,48,'Retail Intelligence');
-        add('label',23,83,720,23,'Sales, margin and stock at a glance');
+        add('label',18,10,690,22,data.id.toUpperCase()+' / EXECUTIVE OVERVIEW');
+        add('title',18,34,720,48,data.subject);
+        add('label',23,83,720,23,data.id==='Retail'?'Sales, margin and stock at a glance':data.tagline);
         add('nav',1000,38,260,38,'Report controls');
         add('label',18,119,164,27,'Refine the view');
         add('slicer',18,151,164,105,'Year');
         add('slicer',18,268,164,150,'Region');
         add('slicer',18,430,164,230,'Category');
-        const metrics=[['Revenue','$4.2M'],['Revenue YoY %','19.5%'],['Gross Margin %','33.6%'],['Orders','32.7K'],['Average Order Value','$127.98'],['Online Share %','29.0%']];
+        const metrics=data.id==='Retail'?[['Revenue','$4.2M'],['Revenue YoY %','19.5%'],['Gross Margin %','33.6%'],['Orders','32.7K'],['Average Order Value','$127.98'],['Online Share %','29.0%']]:data.kpis;
         metrics.forEach(([title,value],i)=>add('kpi',202+i*177,119,165,130,title,value,''));
-        add('line',202,266,666,216,'Revenue performance');
-        add('donut',884,266,368,216,'Revenue by Category');
-        add('bar',202,500,340,194,'Revenue by Region');
-        add('bar',558,500,340,194,'Revenue by Channel');
-        add('bar',914,500,338,194,'Stock Cover Weeks');
+        add('line',202,266,666,216,data.id==='Retail'?'Revenue performance':data.charts[1]);
+        add('donut',884,266,368,216,data.id==='Retail'?'Revenue by Category':data.charts[2]);
+        add('bar',202,500,340,194,data.id==='Retail'?'Revenue by Region':data.charts[0]);
+        add('bar',558,500,340,194,data.id==='Retail'?'Revenue by Channel':data.charts[1]);
+        add('bar',914,500,338,194,data.id==='Retail'?'Stock Cover Weeks':data.charts[3]);
         break;
       }
       case 'overview':
@@ -118,13 +150,13 @@
     }
     return out;
   }
-  function scale(nodes,width=1280,height=720,prefix='lib') {
-    const sx=width/1280,sy=height/720;
+  function scale(nodes,width=1280,height=720,prefix='lib',baseW=1280,baseH=720) {
+    const sx=width/baseW,sy=height/baseH;
     return nodes.map((n,index)=>({id:`${prefix}-${index}-${Math.random().toString(36).slice(2,8)}`,type:n.type,
       x:Math.round(n.x*sx),y:Math.round(n.y*sy),w:Math.max(24,Math.round(n.w*sx)),h:Math.max(5,Math.round(n.h*sy)),
       title:n.title,value:n.value,note:n.note}));
   }
-  function createLayout(record,width,height){if(!record)throw Error('Unknown layout');return scale(build(record),width,height,record.id);}
+  function createLayout(record,width,height){if(!record)throw Error('Unknown layout');return scale(build(record),width??(record.mobile?720:1280),height??(record.mobile?1280:720),record.id,record.mobile?720:1280,record.mobile?1280:720);}
   function quickBuild(options={}) {
     const data=sectors.find(s=>s.id===options.category)||sectors[1];
     const kpis=[2,3,4,6].includes(+options.kpis)?+options.kpis:3,charts=[1,2,3].includes(+options.charts)?+options.charts:2;
@@ -142,22 +174,22 @@
     return scale(items,options.width||1280,options.height||720,'quick');
   }
   function thumbnail(record){
-    const nodes=build(record),p=palettes[record.theme];
+    const nodes=build(record),p=palettes[record.theme],W=record.mobile?720:1280,H=record.mobile?1280:720;
     const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    let s=`<svg class="layout-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="${safe(record.name)}"><rect width="1280" height="720" fill="${p.bg}"/><ellipse cx="1100" cy="0" rx="440" ry="290" fill="${p.accent}" opacity=".07"/>`;
+    let s=`<svg class="layout-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${safe(record.name)}"><rect width="${W}" height="${H}" fill="${p.bg}"/><ellipse cx="${W*.86}" cy="0" rx="440" ry="290" fill="${p.accent}" opacity=".07"/>`;
     for(const n of nodes){
       const {x,y,w,h,type}=n;
       if(['kpi','bar','line','donut','slicer','table'].includes(type)){
         s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${p.card}" stroke="${p.border}" stroke-width="2"/>`;
-        s+=`<text x="${x+17}" y="${y+29}" font-size="16" font-family="sans-serif" fill="${p.muted}">${safe(n.title.slice(0,27))}</text>`;
-        if(type==='kpi')s+=`<rect x="${x+18}" y="${y+53}" width="${Math.min(175,w*.56)}" height="17" rx="5" fill="${p.text}" opacity=".9"/><rect x="${x+18}" y="${y+h-27}" width="73" height="12" rx="5" fill="${p.accent}" opacity=".62"/>`;
+        s+=`<text x="${x+17}" y="${y+29}" font-size="${Math.min(16,(w-34)/Math.max(5,n.title.length)*1.7)}" font-family="sans-serif" fill="${p.muted}">${safe(n.title.slice(0,40))}</text>`;
+        if(type==='kpi'){const size=Math.min(38,h*.32,(w-36)/Math.max(3,String(n.value).length)*1.65);s+=`<text x="${x+17}" y="${y+Math.min(h-12,Math.max(48,h*.62))}" font-family="sans-serif" font-weight="800" font-size="${size}" fill="${p.text}">${safe(n.value)}</text>`;if(n.note&&h>100)s+=`<text x="${x+17}" y="${y+h-14}" font-family="sans-serif" font-size="12" fill="${p.accent}">${safe(n.note)}</text>`;}
         if(type==='bar'||type==='line'){
           const base=y+h-22,space=base-y-50,values=[.3,.51,.43,.7,.6,.78,.66,.91,.82];
           if(type==='bar'){values.forEach((v,i)=>{const q=(w-42)/values.length,hh=Math.max(3,v*space);s+=`<rect x="${x+21+i*q}" y="${base-hh}" width="${q*.57}" height="${hh}" rx="5" fill="${p.accent}" opacity="${i%3===0?.7:.94}"/>`;});}
           else{s+=`<polyline fill="none" stroke="${p.accent}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" points="${values.map((v,i)=>`${x+24+i*(w-48)/8},${base-v*space}`).join(' ')}"/>`;}
         }
         if(type==='donut'){const rr=Math.min(w*.17,h*.25),cx=x+w*.45,cy=y+h*.57;s+=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${p.accent}" stroke-width="${rr*.57}" stroke-dasharray="${rr*3.3} ${rr*6.4}" transform="rotate(-90 ${cx} ${cy})"/><circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="#5c80ae" stroke-width="${rr*.57}" stroke-dasharray="${rr*2.1} ${rr*6.4}" stroke-dashoffset="${-rr*3.4}" transform="rotate(-90 ${cx} ${cy})"/>`;}
-        if(type==='table')for(let j=0;j<3;j++)s+=`<rect x="${x+18}" y="${y+56+j*30}" width="${w-36}" height="9" rx="4" fill="${p.muted}" opacity="${.25+j*.05}"/>`;
+        if(type==='table')for(let j=0;j<Math.min(10,Math.floor((h-55)/30));j++)s+=`<rect x="${x+18}" y="${y+56+j*30}" width="${w-36}" height="9" rx="4" fill="${p.muted}" opacity="${.25+j*.05}"/>`;
         if(type==='slicer')for(let j=0;j<3;j++)s+=`<rect x="${x+17+j*Math.min(100,(w-34)/3)}" y="${y+Math.min(h-27,55)}" width="${Math.min(85,(w-42)/3)}" height="18" rx="7" fill="${j===0?p.accent:p.border}"/>`;
       }else if(type==='title')s+=`<rect x="${x}" y="${y+11}" width="7" height="${h-19}" rx="3" fill="${p.accent}"/><text x="${x+20}" y="${y+43}" font-family="sans-serif" font-weight="800" font-size="38" fill="${p.text}">${safe(n.title.slice(0,25))}</text>`;
       else if(type==='label')s+=`<text x="${x}" y="${y+h*.65}" font-family="sans-serif" letter-spacing="3" font-size="14" fill="${p.muted}">${safe(n.title.slice(0,50))}</text>`;
@@ -169,5 +201,5 @@
     }
     return s+'</svg>';
   }
-  window.LayoutStudioLibrary={catalog,categories:sectors,forms,palettes,createLayout,quickBuild,thumbnail};
+  window.LayoutStudioLibrary={catalog,categories:sectors,layoutCategories,forms,palettes,createLayout,quickBuild,thumbnail,resolveRecord,migrateId};
 })();

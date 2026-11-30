@@ -7,8 +7,8 @@
   assert.ok(lib);
   assert.equal(lib.categories.length,10);
   assert.equal(lib.forms.length,12);
-  assert.equal(lib.catalog.length,121);
-  assert.equal(new Set(lib.catalog.map(x=>x.id)).size,121);
+  assert.equal(lib.catalog.length,50);
+  assert.equal(new Set(lib.catalog.map(x=>x.id)).size,50);
   let checks=0;
   function check(items,w,h,description){
     assert.ok(items.length>0,description+' is empty');
@@ -25,14 +25,20 @@
     checks++;
   }
   const signatures=new Set();
+  assert.equal(lib.layoutCategories.length,9);
+  assert.equal(lib.catalog.filter(x=>x.mobile).length,5);
+  assert.ok(lib.catalog.some(x=>x.id==='retail-executive-overview'));
   for(const entry of lib.catalog){
-    const items=lib.createLayout(entry,1280,720);
-    check(items,1280,720,entry.id);
-    signatures.add(items.map(i=>[i.type,i.x,i.y,i.w,i.h].join(':')).join('|'));
+    const w=entry.mobile?720:1280,h=entry.mobile?1280:720;
+    const items=lib.createLayout(entry,w,h);
+    check(items,w,h,entry.id);
+    const sig=[w,h,items.filter(i=>!['title','label','divider'].includes(i.type)).map(i=>[i.x,i.y,i.w,i.h].join(':')).sort().join('|')].join('/');
+    assert.ok(!signatures.has(sig),entry.id+' repeats another composition (ignoring colors, content and visual type)');signatures.add(sig);
+    for(const sector of lib.categories){const variant=lib.resolveRecord(entry,sector.id,'arctic');const variantItems=lib.createLayout(variant,w,h);assert.equal(variantItems.map(i=>[i.type,i.x,i.y,i.w,i.h].join(':')).join('|'),items.map(i=>[i.type,i.x,i.y,i.w,i.h].join(':')).join('|'),entry.id+' sector changed geometry');}
     assert.ok(lib.thumbnail(entry).includes('<svg'),entry.id+' missing thumbnail');
-    check(lib.createLayout(entry,1920,1080),1920,1080,entry.id+' FHD');
+    check(lib.createLayout(entry,entry.mobile?1080:1920,entry.mobile?1920:1080),entry.mobile?1080:1920,entry.mobile?1920:1080,entry.id+' FHD');
   }
-  assert.ok(signatures.size>=12,'Fewer than 12 distinct geometries');
+  assert.equal(signatures.size,50,'Exactly 50 distinct geometries required');
   for(const category of lib.categories)for(const kpis of [2,3,4,6])for(const charts of [1,2,3])for(const navigation of ['top','side']){
     const name=category.id+' K'+kpis+' C'+charts+' '+navigation;
     const items=lib.quickBuild({category:category.id,kpis,charts,navigation,width:1280,height:720});
@@ -45,8 +51,8 @@
     assert.ok(index.includes('./'+file),file+' missing HTML reference');
     assert.ok(fs.existsSync(file),file+' missing on disk');
   }
-  for(const id of ['layoutBackdrop','galleryGrid','galleryCategories','gallerySearch','quickGenerateBtn','galleryOpenBtn','sidebarGalleryBtn']){
+  for(const id of ['layoutBackdrop','galleryGrid','galleryCategories','gallerySearch','quickGenerateBtn','galleryOpenBtn','sidebarGalleryBtn','gallerySector','galleryTheme']){
     assert.ok(index.includes('id="'+id+'"'),id+' missing from UI');
   }
-  console.log('PASS: 121 layouts, 12 compositions, 10 categories, '+checks+' layout/overlap checks, quick-builder combinations and UI assets');
+  console.log('PASS: 50 layouts, 50 unique compositions, 9 layout categories, 10 business sectors, '+checks+' layout/overlap checks, quick-builder combinations and UI assets');
 })();

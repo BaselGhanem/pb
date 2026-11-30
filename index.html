@@ -41,7 +41,7 @@
       <div class="sidebar-scroll">
         <div class="tab-pane active" id="buildPane">
           <div class="discovery-feature">
-            <div class="discovery-top"><span class="discovery-spark">✧</span><span class="discovery-tag">NEW · 121 DESIGNS</span></div>
+            <div class="discovery-top"><span class="discovery-spark">✧</span><span class="discovery-tag">NEW · 50 DESIGNS</span></div>
             <strong>Your next dashboard starts here.</strong>
             <p>Explore ready-made professional layouts. One click, fully editable.</p>
             <button type="button" class="discovery-button" id="sidebarGalleryBtn">Explore layouts <span>↗</span></button>
@@ -108,7 +108,7 @@
       <div class="document-bar">
         <div class="document-info"><span class="crumb">Workspace</span><span class="crumb-sep">/</span><input id="projectName" aria-label="Project name" spellcheck="false" maxlength="60" value="Sales Intelligence"><span class="name-pen">✎</span></div>
         <div class="document-actions">
-          <button id="galleryOpenBtn" class="library-header-button" type="button"><span>▦</span> Browse <b>121 layouts</b></button>
+          <button id="galleryOpenBtn" class="library-header-button" type="button"><span>▦</span> Browse <b>50 layouts</b></button>
           <button id="undoBtn" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo" type="button">↶</button>
           <button id="redoBtn" class="icon-btn" title="Redo (Ctrl+Y)" aria-label="Redo" type="button">↷</button>
           <span class="tool-separator"></span>
@@ -141,20 +141,21 @@
   <div class="layout-backdrop" id="layoutBackdrop" aria-hidden="true">
     <section class="layout-dialog" role="dialog" aria-modal="true" aria-labelledby="libraryTitle">
       <header class="layout-dialog-head">
-        <div class="library-headline"><span class="library-kicker"><span class="library-pulse"></span> X ACADEMY DESIGN LIBRARY</span><h2 id="libraryTitle">Find your perfect layout<span>.</span></h2><p>121 ready-to-use designs. Pick one and start customizing instantly.</p></div>
+        <div class="library-headline"><span class="library-kicker"><span class="library-pulse"></span> X ACADEMY DESIGN LIBRARY</span><h2 id="libraryTitle">Find your perfect layout<span>.</span></h2><p>50 distinct compositions. Choose a structure, business sector and visual theme.</p></div>
         <button id="closeGallery" class="gallery-close" type="button" aria-label="Close layout library">×</button>
       </header>
       <div class="library-top-tabs">
-        <button class="library-tab active" type="button" data-gallery-page="templates"><span>▦</span> Explore 121 layouts</button>
+        <button class="library-tab active" type="button" data-gallery-page="templates"><span>▦</span> Explore 50 layouts</button>
         <button class="library-tab" type="button" data-gallery-page="builder"><span>✦</span> Quick Builder <span class="builder-tag">INSTANT</span></button>
       </div>
       <div id="galleryTemplatesPage" class="gallery-page active">
         <div class="library-control-row">
-          <label class="gallery-search-wrap"><span>⌕</span><input id="gallerySearch" type="search" placeholder="Search sales, finance, scorecard…" autocomplete="off" aria-label="Search layouts"></label>
+          <label class="gallery-search-wrap"><span>⌕</span><input id="gallerySearch" type="search" placeholder="Search layouts, uses or chart styles…" autocomplete="off" aria-label="Search layouts"></label>
           <button type="button" id="randomLayoutBtn" class="library-surprise">⤨ <span>Surprise me</span></button>
         </div>
+        <div class="gallery-personalize"><label for="gallerySector"><span>Business sector</span><select id="gallerySector" class="quick-select"></select></label><label for="galleryTheme"><span>Visual theme</span><select id="galleryTheme" class="quick-select"><option value="default">Template default</option><option value="arctic">Arctic Canvas</option><option value="midnight">Midnight Teal</option><option value="ocean">Ocean Intelligence</option></select></label></div>
         <div class="gallery-categories" id="galleryCategories" aria-label="Filter layout category"></div>
-        <div class="gallery-results-info"><span id="galleryCount">121 layouts</span><span>Click any design to apply <span class="gallery-arrow">↗</span></span></div>
+        <div class="gallery-results-info"><span id="galleryCount">50 layouts</span><span>Click any design to apply <span class="gallery-arrow">↗</span></span></div>
         <div class="gallery-list-scroll"><div class="gallery-grid" id="galleryGrid"></div><div id="galleryEmpty" class="gallery-empty" hidden>No matching layouts. Try a different search.</div></div>
       </div>
       <div id="galleryBuilderPage" class="gallery-page">

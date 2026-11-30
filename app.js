@@ -429,10 +429,10 @@
   const library=window.LayoutStudioLibrary;
   const favKey='xacademy-layout-favorites-v1';
   const seenKey='xacademy-layout-gallery-2026-v1';
-  const view={category:'All',search:'',page:'templates'};
+  const view={category:'All',search:'',page:'templates',sector:'default',theme:'default'};
   const quick={category:'Sales',kpis:3,charts:2,navigation:'top'};
   let favorites=[];
-  try{const saved=JSON.parse(localStorage.getItem(favKey)||'[]');if(Array.isArray(saved))favorites=saved.filter(v=>typeof v==='string');}catch(e){favorites=[];}
+  try{const saved=JSON.parse(localStorage.getItem(favKey)||'[]');if(Array.isArray(saved))favorites=[...new Set(saved.filter(v=>typeof v==='string').map(v=>library.migrateId(v)))].filter(v=>library.catalog.some(r=>r.id===v));}catch(e){favorites=[];}
   function selectGalleryPage(page){
     view.page=page==='builder'?'builder':'templates';
     document.querySelectorAll('.library-tab').forEach(b=>b.classList.toggle('active',b.dataset.galleryPage===view.page));
@@ -460,11 +460,11 @@
       if(view.category==='Favorites'&&!favorites.includes(record.id))return false;
       if(view.category!=='All'&&view.category!=='Favorites'&&record.category!==view.category)return false;
       if(!q)return true;
-      return [record.name,record.category,record.description,record.density,record.form].join(' ').toLowerCase().includes(q);
+      return [record.name,record.category,record.description,record.density,record.form,library.categories[record.sectorIndex]?.id].join(' ').toLowerCase().includes(q);
     }).sort((a,b)=>Number(b.featured)-Number(a.featured));
   }
   function renderGallery(){
-    $('#galleryCategories').innerHTML=['All','Favorites',...library.categories.map(c=>c.id)].map(category=>{
+    $('#galleryCategories').innerHTML=['All','Favorites',...library.layoutCategories].map(category=>{
       const label=category==='All'?'All layouts':category==='Favorites'?'★ Saved':category;
       return `<button class="category-chip${view.category===category?' active':''}" type="button" data-category="${esc(category)}">${esc(label)}</button>`;
     }).join('');
@@ -472,11 +472,12 @@
     $('#galleryCount').textContent=`${entries.length} ${entries.length===1?'layout':'layouts'} to explore`;
     $('#galleryGrid').innerHTML=entries.map(record=>{
       const favorite=favorites.includes(record.id);
+      const preview=library.resolveRecord(record,view.sector,view.theme);
       const tag=record.featured?'POPULAR':record.density.toUpperCase();
       return `<article class="layout-card">
         <div class="layout-card-tags"><span>${esc(record.category)}</span><span>${esc(tag)}</span></div>
         <button class="layout-preview-button" type="button" data-choose-layout="${esc(record.id)}" aria-label="Use ${esc(record.name)}">
-          <div class="layout-card-preview">${library.thumbnail(record)}<div class="layout-card-sheen"></div><div class="layout-card-overlay"><b>Use this layout ↗</b></div></div>
+          <div class="layout-card-preview${record.mobile?' portrait-preview':''}">${library.thumbnail(preview)}<div class="layout-card-sheen"></div><div class="layout-card-overlay"><b>Use this layout ↗</b></div></div>
         </button>
         <div class="layout-card-bottom">
           <div class="layout-card-meta"><strong>${esc(record.name)}</strong><small>${esc(record.description)}</small></div>
@@ -487,9 +488,12 @@
     $('#galleryEmpty').hidden=entries.length>0;
   }
   function chooseLayout(idValue){
-    const selectedLayout=library.catalog.find(x=>x.id===idValue);
-    if(!selectedLayout)return;
+    const original=library.catalog.find(x=>x.id===idValue);
+    if(!original)return;
+    const selectedLayout=library.resolveRecord(original,view.sector,view.theme);
     update(s=>{
+      if(selectedLayout.mobile){s.width=720;s.height=1280;}
+      else if(library.catalog.find(x=>x.id===s.layoutId)?.mobile&&s.height>s.width){s.width=1280;s.height=720;}
       s.items=library.createLayout(selectedLayout,s.width,s.height);
       s.name=selectedLayout.name.replace(' · ',' — ');
       s.layoutId=selectedLayout.id;
@@ -543,6 +547,9 @@
     if(!library ||!library.catalog.length){console.error('Layout library is unavailable');return;}
     $('#quickCategory').innerHTML=library.categories.map(c=>`<option value="${esc(c.id)}">${esc(c.id)}</option>`).join('');
     $('#quickCategory').value=quick.category;
+    $('#gallerySector').innerHTML='<option value="default">Template default</option>'+library.categories.map(c=>`<option value="${esc(c.id)}">${esc(c.id)}</option>`).join('');
+    $('#gallerySector').addEventListener('change',e=>{view.sector=e.target.value;renderGallery();});
+    $('#galleryTheme').addEventListener('change',e=>{view.theme=e.target.value;renderGallery();});
     $('#galleryOpenBtn').addEventListener('click',()=>openGallery('templates'));
     $('#sidebarGalleryBtn').addEventListener('click',()=>openGallery('templates'));
     $('#sidebarQuickBtn').addEventListener('click',()=>openGallery('builder'));
