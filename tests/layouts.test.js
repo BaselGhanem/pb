@@ -38,8 +38,14 @@
   g=snap({x:301,y:100,w:80,h:60},[{x:100,y:100,w:80,h:60},{x:200,y:100,w:80,h:60}]);assert.equal(g.rect.x,300);assert.equal(g.distances.length,2);
   g=snap({x:200,y:200,w:123,h:77},[{x:400,y:100,w:120,h:80}],{resize:true});assert.equal(g.rect.w,120);assert.equal(g.rect.h,80);assert.equal(g.matches.length,2);
   g=snap({x:317,y:211,w:100,h:80},[],{grid:true});assert.equal(g.rect.x,320);assert.equal(g.rect.y,208);
-  g=snap({x:103,y:153,w:100,h:80},[{x:100,y:150,w:100,h:80}],{enabled:false,grid:false});assert.equal(g.rect.x,103);assert.equal(g.lines.length,0);
+  g=snap({x:103,y:153,w:100,h:80},[{x:100,y:150,w:100,h:80}],{enabled:false,grid:false});assert.equal(g.rect.x,100);assert.ok(g.lines.length>=4,'Guides cannot be disabled');
   g=snap({x:1179,y:640,w:100,h:80},[],{grid:true});assert.ok(g.rect.x+g.rect.w<=1280&&g.rect.y+g.rect.h<=720);
+  g=snap({x:250,y:103,w:120,h:80},[{x:100,y:100,w:120,h:80}]);
+  assert.equal(g.rect.y,100);assert.ok(g.lines.some(l=>l.axis==='y'&&l.pos===100));assert.ok(g.lines.some(l=>l.axis==='y'&&l.pos===180),'Missing bottom guide');
+  g=snap({x:103,y:250,w:120,h:80},[{x:100,y:100,w:120,h:80}]);
+  assert.equal(g.rect.x,100);assert.ok(g.lines.some(l=>l.axis==='x'&&l.pos===100));assert.ok(g.lines.some(l=>l.axis==='x'&&l.pos===220),'Missing right guide');
+  g=snap({x:250,y:100,w:120,h:77},[{x:100,y:100,w:120,h:80}],{resize:true});
+  assert.equal(g.rect.h,80);assert.ok(g.lines.some(l=>l.axis==='y'&&l.pos===100));assert.ok(g.lines.some(l=>l.axis==='y'&&l.pos===180),'Missing bottom guide on resize');
   const signatures=new Set();
   assert.equal(lib.layoutCategories.length,8);
   assert.equal(Object.keys(lib.palettes).length,12);
@@ -72,7 +78,7 @@
     assert.ok(index.includes('./'+file),file+' missing HTML reference');
     assert.ok(fs.existsSync(file),file+' missing on disk');
   }
-  for(const id of ['layoutBackdrop','galleryGrid','galleryCategories','gallerySearch','quickGenerateBtn','galleryOpenBtn','sidebarGalleryBtn','gallerySector','galleryTheme','guidesToggle']){
+  for(const id of ['layoutBackdrop','galleryGrid','galleryCategories','gallerySearch','quickGenerateBtn','galleryOpenBtn','sidebarGalleryBtn','gallerySector','galleryTheme']){
     assert.ok(index.includes('id="'+id+'"'),id+' missing from UI');
   }
   console.log('PASS: 50 layouts, 50 unique compositions, 8 layout categories, 10 business sectors, '+checks+' layout/overlap checks, quick-builder combinations and UI assets');

@@ -413,7 +413,7 @@
   // Pure geometry: guides operate in canvas pixels, with a screen-pixel tolerance supplied by the editor.
   function smartGuides(rect,others,options={}){
     const width=Number(options.width)||1280,height=Number(options.height)||720;
-    const tolerance=Math.max(.5,Number(options.tolerance)||6),resize=!!options.resize,grid=!!options.grid,enabled=options.enabled!==false;
+    const tolerance=Math.max(.5,Number(options.tolerance)||6),resize=!!options.resize,grid=!!options.grid;
     const result={...rect},lines=[],distances=[],matches=[];
     const refs=others.filter(b=>b&&[b.x,b.y,b.w,b.h].every(Number.isFinite)&&b.w>0&&b.h>0);
     const limit=(v,min,max)=>Math.min(Math.max(v,min),max);
@@ -433,7 +433,7 @@
         const distance=ref?orthDistance(result,ref,axis):0;
         candidates.push({value,kind,ref,...extra,score:Math.abs(value-current)+priority+Math.min(.45,distance*.001)});
       };
-      if(enabled){
+      {
         const anchors=resize?[{offset:0,kind:'edge'}]:[{offset:0,kind:'edge'},{offset:size/2,kind:'center'},{offset:size,kind:'edge'}];
         const targets=[{pos:0,kind:'edge',ref:null},{pos:bound/2,kind:'center',ref:null},{pos:bound,kind:'edge',ref:null}];
         for(const b of refs){const [s,e]=range(b,axis);targets.push({pos:s,kind:'edge',ref:b},{pos:(s+e)/2,kind:'center',ref:b},{pos:e,kind:'edge',ref:b});}
@@ -470,7 +470,6 @@
       return best;
     };
     const bx=candidatesFor('x'),by=candidatesFor('y');
-    if(!enabled)return {rect:result,lines,distances,matches};
     const measure=(a,b,axis)=>{
       const dim=axis==='x'?'w':'h',cross=axis==='x'?'y':'x';
       const from=a[axis]+a[dim],to=b[axis],lo=Math.max(a[cross],b[cross]),hi=Math.min(a[cross]+a[cross==='x'?'w':'h'],b[cross]+b[cross==='x'?'w':'h']);
@@ -479,17 +478,42 @@
     for(const [axis,best] of [['x',bx],['y',by]]){
       const dim=axis==='x'?'w':'h',cross=axis==='x'?'y':'x',crossDim=axis==='x'?'h':'w',bound=axis==='x'?height:width;
       if(!best)continue;
-      if(best.kind==='align'){
-        const actual=resize?result[axis]+result[dim]:result[axis]+best.offset;
-        if(Math.abs(actual-best.pos)<=.51){
-          const aligned=refs.filter(b=>[b[axis],b[axis]+b[dim]/2,b[axis]+b[dim]].some(p=>Math.abs(p-best.pos)<=.51)&&orthDistance(result,b,axis)<=Math.max(180,bound*.35));
-          if(best.ref&&!aligned.includes(best.ref))aligned.push(best.ref);
-          const spans=[result,...aligned];
-          lines.push(guide(axis,best.pos,best.ref?Math.max(0,Math.min(...spans.map(b=>b[cross]))-8):0,best.ref?Math.min(bound,Math.max(...spans.map(b=>b[cross]+b[crossDim]))+8):bound));
-        }
-      }else if(best.kind==='size'&&Math.abs(result[dim]-best.size)<=.51)matches.push({axis,ref:best.ref,value:Math.round(result[dim])});
+      if(best.kind==='size'&&Math.abs(result[dim]-best.size)<=.51)matches.push({axis,ref:best.ref,value:Math.round(result[dim])});
       else if(best.kind==='gap'){measure(best.pair[0],result,axis);measure(result,best.pair[1],axis);}
       else if(best.kind==='repeat'){measure(best.pair[0],best.pair[1],axis);if(best.side==='after')measure(best.pair[1],result,axis);else measure(result,best.pair[0],axis);}
+    }
+    // Snapping selects one correction per axis; rendering is independent.
+    // Inspect the final rectangle and draw EVERY coincident edge, not just the winning snap.
+    for(const [axis,best] of [['x',bx],['y',by]]){
+      const dim=axis==='x'?'w':'h',cross=axis==='x'?'y':'x',crossDim=axis==='x'?'h':'w';
+      const extent=axis==='x'?width:height,bound=axis==='x'?height:width;
+      const s=result[axis],e=s+result[dim],center=(s+e)/2;
+      const candidates=[{pos:s,kind:'edge'},{pos:e,kind:'edge'},{pos:center,kind:'center'}];
+      const found=[];
+      for(const anchor of candidates){
+        const same=p=>Math.abs(p-anchor.pos)<=.51;
+        const aligned=refs.filter(b=>{
+          if(b!==best?.ref&&orthDistance(result,b,axis)>Math.max(180,bound*.35))return false;
+          const [bs,be]=range(b,axis);
+          return anchor.kind==='center'?same((bs+be)/2):same(bs)||same(be);
+        });
+        const canvas=anchor.kind==='center'?same(extent/2):same(0)||same(extent);
+        // Preserve the exact snapped edge-to-center guide during a resize.
+        const winner=best?.kind==='align'&&same(best.pos);
+        if(!aligned.length&&!canvas&&!winner)continue;
+        if(winner&&best.ref&&!aligned.includes(best.ref))aligned.push(best.ref);
+        found.push({anchor,aligned,canvas:canvas||(winner&&!best.ref)});
+      }
+      const edges=found.filter(g=>g.anchor.kind==='edge');
+      for(const entry of found){
+        // Two coincident outer edges already imply an aligned center. Avoid a redundant third line.
+        if(entry.anchor.kind==='center'&&edges.length===2&&!entry.canvas&&entry.aligned.every(b=>edges.every(edge=>edge.aligned.includes(b))))continue;
+        const spans=[result,...entry.aligned];
+        const pos=entry.anchor.pos;
+        const start=entry.canvas?0:Math.max(0,Math.min(...spans.map(b=>b[cross]))-8);
+        const end=entry.canvas?bound:Math.min(bound,Math.max(...spans.map(b=>b[cross]+b[crossDim]))+8);
+        if(!lines.some(g=>g.axis===axis&&Math.abs(g.pos-pos)<=.51))lines.push(guide(axis,pos,start,end));
+      }
     }
     return {rect:result,lines,distances,matches};
   }

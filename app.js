@@ -27,7 +27,7 @@
   const item = (type,x,y,w,h,title,value='',note='vs last period') => ({id:id(),type,x,y,w,h,title,value,note});
   const template = (which) => {
     const t = THEMES[which] || THEMES.midnight;
-    const common={version:1,name:which==='arctic'?'Executive Snapshot':which==='ocean'?'Ocean Insights':'Sales Intelligence',width:1280,height:720,theme:which,colors:{accent:t.accent,bg:t.bg,card:t.card},radius:18,glow:65,grid:false,snap:true,guides:true};
+    const common={version:1,name:which==='arctic'?'Executive Snapshot':which==='ocean'?'Ocean Insights':'Sales Intelligence',width:1280,height:720,theme:which,colors:{accent:t.accent,bg:t.bg,card:t.card},radius:18,glow:65,grid:false,snap:true};
     return {...common,items:[
       item('title',44,35,660,57,which==='arctic'?'Executive Overview':'Sales Intelligence'),
       item('label',49,97,680,28,'PERFORMANCE AT A GLANCE  /  FY 2026'),
@@ -57,7 +57,7 @@
     })):template(theme).items;
     return {version:1,name:String(source.name||'Untitled Dashboard').slice(0,60),layoutId:String(source.layoutId||'').slice(0,90),width,height,theme,
       colors:{accent:validHex(source.colors?.accent,base.accent),bg:validHex(source.colors?.bg,base.bg),card:validHex(source.colors?.card,base.card)},
-      radius:clamp(source.radius??18,0,38),glow:clamp(source.glow??65,0,100),grid:!!source.grid,snap:source.snap!==false,guides:source.guides!==false,items};
+      radius:clamp(source.radius??18,0,38),glow:clamp(source.glow??65,0,100),grid:!!source.grid,snap:source.snap!==false,items};
   }
   function validHex(value,fallback){return /^#[0-9a-f]{6}$/i.test(String(value))?value:fallback;}
   function notify(message,error=false){
@@ -156,7 +156,7 @@
     $('#accentPicker').value=state.colors.accent;$('#backgroundPicker').value=state.colors.bg;$('#cardPicker').value=state.colors.card;
     $('#radiusSlider').value=state.radius;$('#glowSlider').value=state.glow;
     $('#radiusValue').textContent=`${state.radius} px`;$('#glowValue').textContent=`${state.glow}%`;
-    $('#gridToggle').checked=state.grid;$('#snapToggle').checked=state.snap;$('#guidesToggle').checked=state.guides!==false;
+    $('#gridToggle').checked=state.grid;$('#snapToggle').checked=state.snap;
     $('#undoBtn').disabled=past.length===0;$('#redoBtn').disabled=future.length===0;
   }
   function fitScale(){
@@ -260,13 +260,12 @@
     const origin=pointer.origin,raw={...origin};
     if(pointer.resize){raw.w=origin.w+dx;raw.h=origin.h+dy;}
     else {raw.x=origin.x+dx;raw.y=origin.y+dy;}
-    const enabled=state.guides!==false&&!e.altKey;
     const data=window.LayoutStudioLibrary.smartGuides(raw,state.items.filter(v=>v.id!==i.id),{
       width:state.width,height:state.height,resize:pointer.resize,minW:Math.min(80,state.width),minH:Math.min(32,state.height),
-      tolerance:7/zoom,enabled,grid:state.snap&&!e.altKey
+      tolerance:7/zoom,grid:state.snap
     });
     Object.assign(i,data.rect);
-    if(enabled)renderGuides(data,pointer.resize);else clearGuides();
+    renderGuides(data,pointer.resize);
     pointer.changed=['x','y','w','h'].some(key=>i[key]!==origin[key]);
     const node=$('.design-item.selected');
     if(node){node.style.left=`${i.x}px`;node.style.top=`${i.y}px`;node.style.width=`${i.w}px`;node.style.height=`${i.h}px`;if(pointer.resize&&['nav','dropdown','kpi','slicer'].includes(i.type))node.querySelector('.item-body').innerHTML=elementMarkup(i,activeTheme());}
@@ -329,7 +328,6 @@
     $('#glowSlider').addEventListener('input',e=>$('#glowValue').textContent=`${e.target.value}%`);
     $('#gridToggle').addEventListener('change',e=>update(s=>s.grid=e.target.checked));
     $('#snapToggle').addEventListener('change',e=>update(s=>s.snap=e.target.checked));
-    $('#guidesToggle').addEventListener('change',e=>update(s=>s.guides=e.target.checked));
     $('#projectName').addEventListener('change',e=>update(s=>s.name=e.target.value.trim().slice(0,60)||'Untitled Dashboard'));
     $('#undoBtn').addEventListener('click',undo);$('#redoBtn').addEventListener('click',redo);
     $('#fitBtn').addEventListener('click',()=>{zoomMode='fit';applyScale();});
